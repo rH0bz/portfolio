@@ -1,0 +1,88 @@
+# 05 · Editing content
+
+> Everything you see is placeholder text. Replace it with real projects, numbers and client quotes before sharing.
+
+## A. Main page (`site/index.html`)
+
+| What | Where (search for) |
+|------|--------------------|
+| Hero headline + intro | `<header class="ui hero"` |
+| Project cards (title, text, tags) | `<article class="ui card" data-i="0">` … `data-i="5"` |
+| Card button target | `href="websites.html"` etc. inside each card |
+| Building labels | `name:` in the `PROJECTS` array |
+| Closing panel | `<section class="ui outro"` |
+| Résumé popup | `<div class="ui modal" id="resume">` |
+| Robot speech | `const SAYS = [...]` |
+| Loading messages | `const steps = [...]` near the end |
+
+**Keep the indexes aligned:** card `data-i`, the `<section id>` order and the `PROJECTS` order must all match (0 = first building in the tour).
+
+### Make "Start a project" work
+
+Every CTA is `href="#" onclick="return false"`. Swap in your real link:
+```html
+<a class="btn primary" href="https://cal.com/your-name">Start a project</a>
+<!-- or -->
+<a class="btn primary" href="mailto:you@example.com">Start a project</a>
+```
+Search for `Start a project` in `index.html` and in `tools/gen_topics.py`.
+
+## B. Topic pages: edit the content table, then regenerate
+
+Don't hand-edit `websites.html` etc. Edit `TOPICS` in `tools/gen_topics.py`, then run:
+
+```bash
+python3 tools/gen_topics.py site
+```
+
+### Topic fields
+
+```python
+dict(slug='websites',            # file name → websites.html
+     back='wp',                  # main-page building id for "← Back"
+     name='Business Websites',
+     accent='#2f6bff',           # topic color (chip, highlights, filled parts)
+     hi='#9fd0ff',               # light version for text on blueprint blue
+     soft='#e4ecff',             # (legacy, unused by blueprint theme)
+     mock='site',                # mock screenshot style: 'site' | 'dashboard' | 'shop'
+     sections=[ … 5 sections … ])
+```
+
+### Section kinds
+
+Every section needs `obj`, `label`, `kind`, `kick`, `title` and `text`. Wrap a word in `<em>…</em>` in `title` to highlight it.
+
+| `kind` | Extra fields | Renders |
+|--------|--------------|---------|
+| `intro` | `stats=[(value, label) ×3]` | h1, 3 stat boxes, "Start a project" + "See how it works" |
+| `features` | `feats=[(emoji, title, text) ×3]` | 3 numbered feature boxes |
+| `image` | `caption` | Line-art mock screenshot + caption |
+| `stats` | `stats=[…×3]`, `quote=(text, name, company)` | Big numbers + testimonial |
+| `cta` | none | Buttons + links to the other 5 topics |
+
+Callouts are filled in automatically (stats for `intro`/`stats`, feature titles for `features`). For `image` and `cta` they come from `NOTES` in `topic.js`.
+
+### Use a real screenshot instead of the mock
+
+In `panel()` for the `image` kind, replace `mock_svg(...)` with an image:
+```python
+out.append(f'<figure class="shot box"><img src="img/{t["slug"]}-shot.webp" alt="{html.escape(s["caption"])}" loading="lazy" style="width:100%;border-radius:4px"><figcaption>…</figcaption></figure>')
+```
+Put images in `site/img/`. For the blueprint look, add `style="filter:grayscale(1) contrast(1.1);mix-blend-mode:screen"` or export line-art versions.
+
+### Add or remove a section
+
+Add or remove a `dict(...)` in `sections`. The engine, steps bar and mini-map all adapt automatically. Keep 3–7 sections per page.
+
+### Add a 7th topic
+
+1. Add a new entry to `TOPICS` and regenerate.
+2. On the main page: add a building to `PROJECTS`, a `<section class="proj" id="…">`, a card with the matching `data-i`, and a pipe in `ROUTES`. Place it at a free `pos`, since the city spans about ±20 units.
+
+## C. Colors
+
+| Where | Variable |
+|-------|----------|
+| Main page palette | `const COL = {…}` + CSS `:root{--blue…}` |
+| Blueprint paper | `PAPER = 0x1d4e9e` in `topic.js` and `--paper` in `topic.css` |
+| Per-topic accent | `accent`, `hi` in `TOPICS` |

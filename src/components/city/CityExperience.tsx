@@ -1,0 +1,223 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
+import { CARDS, HERO, OUTRO, RESUME } from '@/content/city';
+import { pad2 } from '@/lib/math';
+import { takeFlag } from '@/lib/nav';
+import { CityCanvas } from './CityScene';
+import { PROJECTS } from './models';
+import { createCityStore, type CityStore, type CityUI } from './store';
+
+const LOAD_STEPS = ['Drawing the blueprints…', 'Laying the foundations…', 'Waking up the robot…', 'Ready'];
+const SECTION_H = '360vh';
+
+// useLayoutEffect on the client, nothing on the server
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+export function CityExperience() {
+  const [store] = useState(createCityStore);
+  const [ui, setUIState] = useState<CityUI>({
+    active: -1, card: -1, done: PROJECTS.map(() => false), pct: 0, outro: false, free: false,
+    bubble: 'Hi there!', bubbleOn: false, hint: 'Drag to look around · tap the robot', hintOn: false,
+  });
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [loader, setLoader] = useState({ step: 0, hide: false });
+
+  store.setUI = useCallback((patch: Partial<CityUI>) => setUIState((s) => ({ ...s, ...patch })), []);
+
+  // came back from a topic page? skip the loader and let the director dissolve blueprint -> clay
+  useIsoLayoutEffect(() => {
+    if (takeFlag('bp-return')) {
+      store.returning = true;
+      setLoader({ step: LOAD_STEPS.length, hide: true });
+    }
+  }, [store]);
+
+  useEffect(() => {
+    if (store.returning) return;
+    let st = 0;
+    const iv = setInterval(() => {
+      st++;
+      setLoader({ step: st, hide: false });
+      if (st >= LOAD_STEPS.length) {
+        clearInterval(iv);
+        setTimeout(() => setLoader({ step: st, hide: true }), 250);
+      }
+    }, 260);
+    return () => clearInterval(iv);
+  }, [store]);
+
+  useEffect(() => {
+    document.body.classList.toggle('free', ui.free);
+  }, [ui.free]);
+
+  return (
+    <>
+      <div id="app" aria-hidden="true">
+        <CityCanvas store={store} />
+        <div className="labels" ref={(el) => { store.dom.labelsWrap = el; }}>
+          {PROJECTS.map((p, i) => (
+            <div key={p.id} className="label" style={{ position: 'absolute', left: 0, top: 0 }} ref={(el) => { store.dom.labels[i] = el; }}>
+              {p.name}
+              <small>Blueprint</small>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="herofade" ref={(el) => { store.dom.herofade = el; }} />
+
+      <main>
+        <section id="intro" style={{ height: '120vh' }} ref={(el) => { store.dom.intro = el; }} />
+        {PROJECTS.map((p, i) => (
+          <section key={p.id} className="proj" id={p.id} style={{ height: SECTION_H }} ref={(el) => { store.dom.sections[i] = el; }} />
+        ))}
+        <section id="contact" style={{ height: '170vh' }} ref={(el) => { store.dom.contact = el; }} />
+      </main>
+
+      <div className="ui hud-tl">
+        <div className="brand">Robs<span>.</span></div>
+        <div className="prog">
+          <div className="bar"><i style={{ width: `${ui.pct}%` }} /></div>
+          <p>Portfolio · {ui.pct}% built</p>
+        </div>
+      </div>
+      <div className="ui hud-tr">
+        <button className="btn primary" onClick={() => setResumeOpen(true)}>View résumé</button>
+      </div>
+
+      <header className="ui hero" ref={(el) => { store.dom.hero = el; }}>
+        <div className="kick">{HERO.kick}</div>
+        <h1>{HERO.titleA}<span>{HERO.titleB}</span></h1>
+        <p>{HERO.text}</p>
+        <div className="row">
+          <a className="btn primary" href="#contact" onClick={(e) => { e.preventDefault(); store.api.scrollToEnd(); }}>Start a project</a>
+          <button className="btn" onClick={() => store.api.goTo(0)}>See my work ↓</button>
+        </div>
+      </header>
+      <div className="ui scrollcue" ref={(el) => { store.dom.cue = el; }}>
+        <div className="mouse" />
+        Scroll to build
+      </div>
+
+      <nav className="ui dots" aria-label="Projects" ref={(el) => { store.dom.dots = el; }}>
+        {PROJECTS.map((p, i) => (
+          <button key={p.id} aria-label={p.name} onClick={() => store.api.goTo(i)}
+            className={[i === ui.active && 'active', ui.done[i] && 'done'].filter(Boolean).join(' ')}>
+            <i />
+            <span>{p.name}</span>
+          </button>
+        ))}
+      </nav>
+
+      <FreePlay store={store} />
+      <div className="ui bubble" ref={(el) => { store.dom.bubble = el; }}>Hi there!</div>
+      <div className={`ui draghint${ui.hintOn ? ' show' : ''}`}>
+        <b>⟷</b>
+        <span>{ui.hint}</span>
+      </div>
+
+      {CARDS.map((c, i) => (
+        <article key={c.title} className={`ui card${ui.card === i ? ' show' : ''}`}>
+          <div className="kick">● Project {pad2(i + 1)} · Live</div>
+          <h2>{c.title}</h2>
+          <p>{c.text}</p>
+          <div className="tags">{c.tags.map((t) => <span key={t}>{t}</span>)}</div>
+          <a className="btn primary" href={c.href} onClick={(e) => { e.preventDefault(); store.api.openBlueprint(i, c.href); }}>
+            Learn more →
+          </a>
+        </article>
+      ))}
+
+      <section className={`ui outro${ui.outro ? ' show' : ''}`}>
+        <div className="kick">{OUTRO.kick}</div>
+        <h2>{OUTRO.title}</h2>
+        <p>{OUTRO.text}</p>
+        <div className="row">
+          <a className="btn primary" href="#" onClick={(e) => e.preventDefault()}>Start a project</a>
+          <button className="btn" onClick={() => store.api.enterFree()}>🎮 Free play</button>
+          <button className="btn" onClick={() => setResumeOpen(true)}>View résumé</button>
+          <button className="btn" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>↺ Replay</button>
+        </div>
+      </section>
+
+      <div className={`ui modal${resumeOpen ? ' show' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) setResumeOpen(false); }}
+        role="dialog" aria-modal="true" aria-label="Résumé" aria-hidden={!resumeOpen}>
+        <article className="sheet">
+          <h1>{RESUME.name}</h1>
+          <div className="sub">{RESUME.sub}</div>
+          <h3>About</h3>
+          <p>{RESUME.about}</p>
+          <h3>What I build</h3>
+          <ul>{RESUME.builds.map((b) => <li key={b}>{b}</li>)}</ul>
+          <h3>Leadership</h3>
+          <p>{RESUME.leadership}</p>
+          <div className="row"><button className="btn primary" onClick={() => setResumeOpen(false)}>Back to the city</button></div>
+        </article>
+      </div>
+
+      <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}><span>Opening blueprint…</span></div>
+      <div className={`ui loader${loader.hide ? ' hide' : ''}`}>
+        <div className="brand">Robs<span>.</span></div>
+        <div className="bar"><i style={{ width: `${(Math.min(loader.step, LOAD_STEPS.length) / LOAD_STEPS.length) * 100}%` }} /></div>
+        <p>{LOAD_STEPS[Math.min(loader.step, LOAD_STEPS.length - 1)]}</p>
+      </div>
+
+      <noscript>
+        <nav style={{ position: 'relative', zIndex: 9, padding: 24, background: '#fff' }}>
+          This site uses JavaScript for its 3D city. Explore the topics:{' '}
+          {CARDS.map((c, i) => (
+            <span key={c.href}>{i > 0 && ' · '}<a href={c.href}>{c.title}</a></span>
+          ))}
+        </nav>
+      </noscript>
+    </>
+  );
+}
+
+/** Free-play overlay: on-screen joystick + up/down buttons (keyboard is handled by the director). */
+function FreePlay({ store }: { store: CityStore }) {
+  const joy = useRef<HTMLDivElement>(null);
+  const knob = useRef<HTMLElement>(null);
+  const pid = useRef<number | null>(null);
+  const [held, setHeld] = useState(0);
+
+  const setJoy = (e: RPointerEvent) => {
+    const r = joy.current!.getBoundingClientRect();
+    const R = r.width / 2 - 14;
+    let x = e.clientX - r.left - r.width / 2;
+    let y = e.clientY - r.top - r.height / 2;
+    const l = Math.hypot(x, y);
+    if (l > R) { x *= R / l; y *= R / l; }
+    knob.current!.style.transform = `translate(${x}px,${y}px)`;
+    store.joy.set(x / R, y / R);
+  };
+  const endJoy = (e: RPointerEvent) => {
+    if (e.pointerId !== pid.current) return;
+    pid.current = null;
+    knob.current!.style.transform = '';
+    store.joy.set(0, 0);
+  };
+  const upDown = (v: number) => ({
+    onPointerDown: (e: RPointerEvent<HTMLButtonElement>) => { store.upDown = v; setHeld(v); e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); },
+    onPointerUp: () => { store.upDown = 0; setHeld(0); },
+    onPointerCancel: () => { store.upDown = 0; setHeld(0); },
+    onContextMenu: (e: RMouseEvent) => e.preventDefault(),
+  });
+
+  return (
+    <div className="ui fp">
+      <div className="fp-top">🎮 Free play <span>WASD / arrows to fly · Space / Shift up &amp; down · drag to turn</span></div>
+      <button className="btn primary fp-exit" onClick={() => store.api.exitFree()}>Exit free play</button>
+      <div className="joy" ref={joy} aria-label="Move joystick"
+        onPointerDown={(e) => { pid.current = e.pointerId; joy.current!.setPointerCapture(e.pointerId); setJoy(e); e.preventDefault(); }}
+        onPointerMove={(e) => { if (e.pointerId === pid.current) setJoy(e); }}
+        onPointerUp={endJoy} onPointerCancel={endJoy}>
+        <i ref={knob} />
+      </div>
+      <div className="updown">
+        <button aria-label="Fly up" className={held === 1 ? 'on' : ''} {...upDown(1)}>▲</button>
+        <button aria-label="Fly down" className={held === -1 ? 'on' : ''} {...upDown(-1)}>▼</button>
+      </div>
+    </div>
+  );
+}
