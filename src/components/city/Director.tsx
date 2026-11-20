@@ -12,7 +12,9 @@ import { clamp, ease, lerp, smoother } from '@/lib/math';
 import { setFlag } from '@/lib/nav';
 import { COL, PROJECTS } from './models';
 import { setH } from './Building';
-import type { BuildingRT, CityStore } from './store';
+import { SATS } from './satData';
+import { setSatH } from './Satellites';
+import type { BuildingRT, CityStore, SatRT } from './store';
 
 const N = PROJECTS.length;
 const T1 = 0.32;
@@ -30,7 +32,13 @@ const PAD_BP = new THREE.Color(0xd3e2fb);
 
 interface Pose { p: THREE.Vector3; l: THREE.Vector3 }
 const pose = (): Pose => ({ p: new THREE.Vector3(), l: new THREE.Vector3() });
-interface Trans { dir: 1 | -1; t: number; dur: number; s: number; href?: string; b?: BuildingRT; from?: THREE.Vector3; lookFrom?: THREE.Vector3; gone?: boolean }
+/** what the camera zooms into when leaving for a topic page (a building or a satellite) */
+interface Focus { center: THREE.Vector3; radius: number; top: number }
+interface Trans { dir: 1 | -1; t: number; dur: number; s: number; href?: string; b?: Focus; from?: THREE.Vector3; lookFrom?: THREE.Vector3; gone?: boolean }
+/** satellites start building right after their building is Live, one after another */
+const satStart = (j: number) => T2 + 0.005 + j * 0.02;
+const SAT_DUR = 0.045;
+const LIVE_AT = 0.9; // where "go to project" lands: building + satellites finished
 interface BpMat { m: THREE.Material & { color?: THREE.Color }; op: number; tr: boolean }
 
 export function CityDirector({ store }: { store: CityStore }) {
@@ -55,13 +63,14 @@ export function CityDirector({ store }: { store: CityStore }) {
     mouse: new THREE.Vector2(), mouseS: new THREE.Vector2(),
     look: { yaw: 0, pitch: 0, yawT: 0, pitchT: 0, last: -10 },
     drag: null as null | { id: number; x: number; y: number; lx: number; ly: number; on: boolean; moved: number; touch: boolean },
-    hintDone: false, hintShownAt: -1,
+    hintDone: false, hintShownAt: -1, hoverSat: -1,
     shocks: [] as { m: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; t: number }[],
     lastUI: '', lastW: 0, lastH: 0,
     ray: new THREE.Raycaster(),
   }), []);
 
   const B = () => store.buildings as BuildingRT[];
+  const S = () => store.sats as SatRT[];
 
   /* ---------- layout ---------- */
   const measure = () => {
@@ -82,7 +91,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     else { R.INTRO.p.set(46, 40, 46); R.INTRO.l.set(0, 9, 0); }
     measure();
   };
-  const goTo = (i: number) => R.L && scrollTo({ top: R.L.secs[i][0] + R.L.secs[i][1] * 0.86, behavior: 'smooth' });
+  const goTo = (i: number) => R.L && scrollTo({ top: R.L.secs[i][0] + R.L.secs[i][1] * LIVE_AT, behavior: 'smooth' });
 
   /* ---------- blueprint transition ---------- */
   const bpPrepare = () => {
@@ -120,6 +129,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     P.solids.forEach((s) => (s.m.opacity = s.op * (1 - fade)));
     P.lines.forEach((L) => { L.m.color.lerpColors(L.col, INKW, sa); L.m.opacity = lerp(L.op, 1, sa); });
     B().forEach((b) => (b.wire.constant = a > 0.01 ? 1e4 : -b.h));
+    S().forEach((s) => (s.wire.constant = a > 0.01 ? 1e4 : -s.h));
     if (store.grid) (store.grid.material as THREE.Material).opacity = lerp(0.14, 0, sa);
     if (store.gridW) (store.gridW.material as THREE.Material).opacity = 0.16 * sa;
   };
@@ -132,19 +142,27 @@ export function CityDirector({ store }: { store: CityStore }) {
     store.ground?.material.color.copy(BG0);
     if (store.gridW) (store.gridW.material as THREE.Material).opacity = 0;
     B().forEach((b) => (b.wire.constant = -b.h));
+    S().forEach((s) => (s.wire.constant = -s.h));
     R.bp = null;
   };
   const veil = (o: number) => { if (store.dom.bpveil) store.dom.bpveil.style.opacity = String(o); };
 
-  const openBlueprint = (i: number, href: string) => {
+  const leaveFor = (focus: Focus, href: string, name: string) => {
     if (R.trans || !R.ready) return;
     if (R.free) exitFree();
-    const b = B()[i];
-    R.trans = { dir: 1, t: 0, dur: 1.7, s: R.smooth, href, b, from: R.camPos.clone(), lookFrom: R.camLook.clone() };
+    R.trans = { dir: 1, t: 0, dur: 1.7, s: R.smooth, href, b: focus, from: R.camPos.clone(), lookFrom: R.camLook.clone() };
     document.body.classList.add('leaving');
     const t = store.dom.bpveil?.querySelector('span');
-    if (t) t.textContent = `Opening blueprint · ${b.p.name}`;
+    if (t) t.textContent = `Opening blueprint · ${name}`;
     document.documentElement.style.overflow = 'hidden';
+  };
+  const openBlueprint = (i: number, href: string) => {
+    const b = B()[i];
+    if (b) leaveFor(b, href, b.p.name);
+  };
+  const openSection = (idx: number) => {
+    const s = S()[idx];
+    if (s) leaveFor({ center: s.center, radius: 2.2, top: s.top + 1.5 }, s.href, `${PROJECTS[s.bi].name} · ${s.label}`);
   };
 
   /* ---------- free play ---------- */
@@ -201,6 +219,39 @@ export function CityDirector({ store }: { store: CityStore }) {
     R.shocks.push({ m: s, t: 0 });
   };
 
+  /** small celebration when a satellite finishes */
+  const satPop = (s: SatRT) => {
+    const acc = new THREE.Color(SATS[s.idx].accent);
+    const cols = [acc, C.yellow, C.white];
+    for (let i = 0; i < 22; i++) {
+      const v = new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 2.5);
+      v.y = Math.abs(v.y) * 1.2 + 2;
+      store.bits!.spawn(s.center.x, s.top * 0.6, s.center.z, v.x, v.y, v.z, 0.7 + Math.random() * 0.5, cols[i % 3], 9, 0.08 + Math.random() * 0.07);
+    }
+  };
+
+  /** lay each road from the edge of its building's pad to the satellite's pad */
+  const layoutRoads = () => {
+    S().forEach((s) => {
+      const b = B()[s.bi];
+      const dx = s.center.x - b.center.x;
+      const dz = s.center.z - b.center.z;
+      const len = Math.hypot(dx, dz);
+      const ux = dx / len;
+      const uz = dz / len;
+      const hw = b.size.x / 2 + 1.5;
+      const hd = b.size.z / 2 + 1.5;
+      const t0 = Math.min(Math.abs(ux) > 1e-3 ? hw / Math.abs(ux) : 1e9, Math.abs(uz) > 1e-3 ? hd / Math.abs(uz) : 1e9);
+      const t1 = len - 1.95;
+      const start = new THREE.Vector3(b.center.x + ux * t0, 0.012, b.center.z + uz * t0);
+      s.roadLen = Math.max(0.01, t1 - t0);
+      s.road.position.copy(start);
+      s.road.rotation.y = Math.atan2(-uz, ux);
+      s.dash.geometry.setFromPoints([start.clone().setY(0.03), new THREE.Vector3(b.center.x + ux * t1, 0.03, b.center.z + uz * t1)]);
+      s.dash.computeLineDistances();
+    });
+  };
+
   /* ---------- picking ---------- */
   const ndc = (x: number, y: number) => new THREE.Vector2((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   const hitRobot = (x: number, y: number) => {
@@ -221,6 +272,19 @@ export function CityDirector({ store }: { store: CityStore }) {
     });
     return best;
   };
+  const hitSat = (x: number, y: number) => {
+    R.ray.setFromCamera(ndc(x, y), camera);
+    let best = -1;
+    let bd = Infinity;
+    const p = new THREE.Vector3();
+    S().forEach((s) => {
+      if (s && R.ray.ray.intersectBox(s.hitBox, p)) {
+        const d = p.distanceTo(camera.position);
+        if (d < bd) { bd = d; best = s.idx; }
+      }
+    });
+    return best;
+  };
 
   /* ---------- DOM events ---------- */
   useEffect(() => {
@@ -228,6 +292,7 @@ export function CityDirector({ store }: { store: CityStore }) {
       goTo,
       scrollToEnd: () => R.L && scrollTo({ top: R.L.max, behavior: 'smooth' }),
       openBlueprint,
+      openSection,
       enterFree,
       exitFree,
     };
@@ -263,7 +328,11 @@ export function CityDirector({ store }: { store: CityStore }) {
       R.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       const drag = R.drag;
       if (!drag || e.pointerId !== drag.id) {
-        if (e.pointerType === 'mouse' && !blocked(e) && R.ready) canvas.style.cursor = hitRobot(e.clientX, e.clientY) || hitBuilding(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab';
+        if (e.pointerType === 'mouse' && R.ready) {
+          if (blocked(e)) { R.hoverSat = -1; return; }
+          R.hoverSat = R.trans ? -1 : hitSat(e.clientX, e.clientY);
+          canvas.style.cursor = R.hoverSat >= 0 || hitRobot(e.clientX, e.clientY) || hitBuilding(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab';
+        }
         return;
       }
       const dx = e.clientX - drag.x;
@@ -288,7 +357,11 @@ export function CityDirector({ store }: { store: CityStore }) {
       R.drag = null;
       if (wasTap && !blocked(e) && R.ready) {
         if (hitRobot(e.clientX, e.clientY)) cheer();
-        else { const i = hitBuilding(e.clientX, e.clientY); if (i >= 0) goTo(i); }
+        else {
+          const si = hitSat(e.clientX, e.clientY);
+          if (si >= 0) openSection(si);
+          else { const i = hitBuilding(e.clientX, e.clientY); if (i >= 0) goTo(i); }
+        }
       }
     };
     const onPageShow = (e: PageTransitionEvent) => {
@@ -331,14 +404,15 @@ export function CityDirector({ store }: { store: CityStore }) {
 
   /* ---------- first frame once every part has registered ---------- */
   const init = () => {
-    if (B().filter(Boolean).length < N || !store.robot || store.pipes.length < 5 || !store.bits) return false;
+    if (B().filter(Boolean).length < N || S().filter(Boolean).length < SATS.length || !store.robot || store.pipes.length < 5 || !store.bits) return false;
     resize();
     if (!R.L) return false;
+    layoutRoads();
     // #wp etc. opens the city with that building finished
     const applyHash = () => {
       const i = PROJECTS.findIndex((p) => p.id === location.hash.slice(1));
       if (i < 0 || !R.L) return;
-      const y = R.L.secs[i][0] + R.L.secs[i][1] * 0.86;
+      const y = R.L.secs[i][0] + R.L.secs[i][1] * LIVE_AT;
       scrollTo(0, y);
       R.target = R.smooth = y;
       if (R.trans) R.trans.s = y;
@@ -371,6 +445,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     fpPos.z = clamp(fpPos.z, -28, 28);
     let minY = 1.6;
     for (const b of B()) if (Math.abs(fpPos.x - b.center.x) < b.size.x / 2 + 1 && Math.abs(fpPos.z - b.center.z) < b.size.z / 2 + 1) minY = Math.max(minY, b.top + 1.3);
+    for (const s of S()) if (Math.hypot(fpPos.x - s.center.x, fpPos.z - s.center.z) < 2.6) minY = Math.max(minY, s.top + 1.1);
     if (R.enterT > 0) { R.enterT -= dt; if (!iy) fpPos.y = lerp(fpPos.y, 9, 1 - Math.exp(-dt * 2.5)); }
     fpPos.y = clamp(Math.max(fpPos.y, lerp(fpPos.y, minY, 1 - Math.exp(-dt * 10))), 1.6, 26);
     if (fpVel.lengthSq() > 9 && Math.random() < 0.6) store.bits!.spawn(fpPos.x - fpVel.x * 0.08, fpPos.y - 0.3, fpPos.z - fpVel.z * 0.08, 0, 0.3, 0, 0.7, C.pale, 0, 0.1);
@@ -490,6 +565,30 @@ export function CityDirector({ store }: { store: CityStore }) {
       const start = Math.floor(P.k * 160);
       P.dash.geometry.setDrawRange(start, 161 - start);
       P.dash.visible = start < 159;
+    });
+
+    /* satellites: road grows out, then the model draws itself in */
+    const hovered = R.hoverSat >= 0 ? R.hoverSat : store.hoverSat;
+    S().forEach((sat) => {
+      const t = ti[sat.bi];
+      const st = satStart(sat.j);
+      const rp = smoother(clamp((t - (st - 0.016)) / 0.016));
+      sat.road.visible = rp > 0;
+      sat.road.scale.x = Math.max(1e-3, sat.roadLen * rp);
+      const dm = sat.dash.material;
+      dm.opacity = lerp(dm.opacity, rp >= 1 ? 0 : 0.9, Math.min(1, dt * 4));
+      sat.dash.visible = dm.opacity > 0.02;
+      sat.ct = clamp((t - st) / SAT_DUR);
+      setSatH(sat, lerp(sat.minY - 0.05, sat.top + 0.2, ease(sat.ct)));
+      if (sat.ct >= 1 && !sat.done) { sat.done = true; if (sat.bi === active) satPop(sat); }
+      if (sat.ct < 1 && sat.done) sat.done = false;
+      sat.padMat.color.lerp(sat.done ? PAD_LIVE : PAD_BP, Math.min(1, dt * 3));
+      const pl = sat.padLine.material;
+      pl.opacity = lerp(pl.opacity, hovered === sat.idx ? 1 : sat.done ? 0 : 1, Math.min(1, dt * 6));
+      // skip draw calls that can't show: clay before it starts, blueprint lines after it's done
+      const bp = !!R.trans;
+      sat.solids.forEach((m) => (m.visible = bp || sat.ct > 0));
+      sat.wireMat.visible = bp || sat.ct < 1;
     });
 
     /* robot path */
@@ -659,6 +758,20 @@ export function CityDirector({ store }: { store: CityStore }) {
         el.style.transform = `translate(-50%,-50%) translate(${((p.x + 1) / 2) * innerWidth}px,${((1 - p.y) / 2) * innerHeight}px)`;
         el.style.zIndex = String(Math.round((1 - p.z) * 1e5));
       }
+    });
+
+    /* satellite name tags: hovered one, plus the active building's finished ones on wide screens */
+    const wideScreen = innerWidth > 820;
+    S().forEach((sat) => {
+      const el = store.dom.satLabels[sat.idx];
+      if (!el) return;
+      const show = !R.trans && (hovered === sat.idx || (wideScreen && !R.free && sat.bi === active && sat.done));
+      el.classList.toggle('show', show);
+      el.classList.toggle('hot', hovered === sat.idx);
+      const p = R.tmp.set(sat.center.x, sat.top + 0.75, sat.center.z).project(camera);
+      const vis = p.z >= -1 && p.z <= 1;
+      el.style.display = vis ? '' : 'none';
+      if (vis) el.style.transform = `translate(-50%,-100%) translate(${((p.x + 1) / 2) * innerWidth}px,${((1 - p.y) / 2) * innerHeight}px)`;
     });
 
     /* DOM */

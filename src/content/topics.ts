@@ -182,6 +182,15 @@ export const TOPICS: Topic[] = [
 
 export const getTopic = (slug: string) => TOPICS.find((t) => t.slug === slug);
 
+/** URL-friendly section id: "Fast & secure" → "fast-secure" (used as /websites#fast-secure). */
+export const sectionSlug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Index of the section named in a URL hash, or 0. */
+export const sectionFromHash = (t: Topic, hash: string) => {
+  const id = decodeURIComponent(hash.replace(/^#/, ''));
+  return Math.max(0, t.sections.findIndex((s) => sectionSlug(s.label) === id));
+};
+
 /** Callout labels for a section's model: stats/features become the numbered notes. */
 export function calloutsFor(s: Section): string[] | null {
   if (s.kind === 'intro' || s.kind === 'stats') return s.stats.map(([v, l]) => `${v} ${l}`);

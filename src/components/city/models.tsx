@@ -152,13 +152,21 @@ export interface Project {
   /** fixed camera angle (otherwise derived from the position) */
   hero?: number;
   Model: ComponentType;
+  /** where the topic's section "satellites" sit, relative to the building [x, z] — on the outer side, clear of the pipes */
+  sats: [number, number][];
 }
 
 export const PROJECTS: Project[] = [
-  { id: 'wp', name: 'Business Websites', pos: [-12, -10], accent: COL.blue, Model: WpModel },
-  { id: 'cloud', name: 'Cloud & Hosting', pos: [-1, -17], accent: 0x4fb3ff, Model: CloudModel },
-  { id: 'laravel', name: 'Custom Web Apps', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel },
-  { id: 'hubspot', name: 'Marketing Websites', pos: [11, 11], accent: 0xff7a45, Model: HubspotModel },
-  { id: 'shopify', name: 'Online Stores', pos: [-11, 11], accent: 0x2fbf71, Model: ShopifyModel },
-  { id: 'react', name: 'Interactive Experiences', pos: [0, 0], hero: 0, accent: COL.blue, Model: ReactModel },
+  { id: 'wp', name: 'Business Websites', pos: [-12, -10], accent: COL.blue, Model: WpModel,
+    sats: [[-7.5, 3.5], [-7.5, -2.5], [-3, -6.5], [3, -6.5]] },
+  { id: 'cloud', name: 'Cloud & Hosting', pos: [-1, -17], accent: 0x4fb3ff, Model: CloudModel,
+    sats: [[-6, -6], [-1.5, -7.2], [3, -7.2], [7.5, -6]] },
+  { id: 'laravel', name: 'Custom Web Apps', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel,
+    sats: [[6.5, 3], [6.5, -3], [2.5, -7], [-3.5, -7]] },
+  { id: 'hubspot', name: 'Marketing Websites', pos: [11, 11], accent: 0xff7a45, Model: HubspotModel,
+    sats: [[7, -3], [7, 3], [3.5, 6.5], [-2.5, 6.5]] },
+  { id: 'shopify', name: 'Online Stores', pos: [-11, 11], accent: 0x2fbf71, Model: ShopifyModel,
+    sats: [[-7.5, -3], [-7.5, 3], [-3.5, 6.5], [2.5, 6.5]] },
+  { id: 'react', name: 'Interactive Experiences', pos: [0, 0], hero: 0, accent: COL.blue, Model: ReactModel,
+    sats: [[5.5, -6.5], [8, 0], [0, 8.5], [-8, 0]] },
 ];

@@ -26,6 +26,31 @@ export interface BuildingRT {
   txt: string;
 }
 
+/** A small topic-section model ("satellite") next to its building. */
+export interface SatRT {
+  idx: number; // index in store.sats
+  bi: number; // building index
+  j: number; // 0..3 → topic section j + 1
+  label: string;
+  href: string; // /websites#seo-ready
+  center: THREE.Vector3;
+  top: number;
+  minY: number;
+  hitBox: THREE.Box3;
+  solid: THREE.Plane;
+  wire: THREE.Plane;
+  solids: THREE.Material[];
+  wireMat: THREE.LineBasicMaterial;
+  padMat: THREE.MeshStandardMaterial;
+  padLine: THREE.LineLoop<THREE.BufferGeometry, THREE.LineDashedMaterial>;
+  road: THREE.Object3D;
+  dash: THREE.Line<THREE.BufferGeometry, THREE.LineDashedMaterial>;
+  roadLen: number;
+  h: number;
+  ct: number;
+  done: boolean;
+}
+
 export interface PipeRT {
   id: string;
   path: THREE.CurvePath<THREE.Vector3>;
@@ -62,6 +87,9 @@ export interface CityUI {
 export interface CityStore {
   clock: { time: number; dt: number };
   buildings: (BuildingRT | undefined)[];
+  sats: (SatRT | undefined)[];
+  /** satellite highlighted from the UI (card section links), -1 = none */
+  hoverSat: number;
   pipes: PipeRT[];
   robot?: RobotRT;
   bits?: Bits;
@@ -73,6 +101,7 @@ export interface CityStore {
     intro?: HTMLElement | null;
     contact?: HTMLElement | null;
     labels: (HTMLDivElement | null)[];
+    satLabels: (HTMLDivElement | null)[];
     labelsWrap?: HTMLDivElement | null;
     hero?: HTMLElement | null;
     herofade?: HTMLElement | null;
@@ -92,6 +121,8 @@ export interface CityStore {
     goTo: (i: number) => void;
     scrollToEnd: () => void;
     openBlueprint: (i: number, href: string) => void;
+    /** open a topic page at one section, zooming into that satellite */
+    openSection: (satIdx: number) => void;
     enterFree: () => void;
     exitFree: () => void;
   };
@@ -102,12 +133,14 @@ export function createCityStore(): CityStore {
   return {
     clock: { time: 0, dt: 0 },
     buildings: [],
+    sats: [],
+    hoverSat: -1,
     pipes: [],
-    dom: { sections: [], labels: [] },
+    dom: { sections: [], labels: [], satLabels: [] },
     joy: new THREE.Vector2(),
     upDown: 0,
     returning: false,
     setUI: noop,
-    api: { goTo: noop, scrollToEnd: noop, openBlueprint: noop, enterFree: noop, exitFree: noop },
+    api: { goTo: noop, scrollToEnd: noop, openBlueprint: noop, openSection: noop, enterFree: noop, exitFree: noop },
   };
 }

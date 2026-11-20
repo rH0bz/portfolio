@@ -6,6 +6,7 @@ import { pad2 } from '@/lib/math';
 import { takeFlag } from '@/lib/nav';
 import { CityCanvas } from './CityScene';
 import { PROJECTS } from './models';
+import { SATS } from './satData';
 import { createCityStore, type CityStore, type CityUI } from './store';
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Laying the foundations…', 'Waking up the robot…', 'Ready'];
@@ -60,6 +61,11 @@ export function CityExperience() {
             <div key={p.id} className="label" style={{ position: 'absolute', left: 0, top: 0 }} ref={(el) => { store.dom.labels[i] = el; }}>
               {p.name}
               <small>Blueprint</small>
+            </div>
+          ))}
+          {SATS.map((s) => (
+            <div key={s.idx} className="satlabel" ref={(el) => { store.dom.satLabels[s.idx] = el; }}>
+              <b>{s.num}</b>{s.label}
             </div>
           ))}
         </div>
@@ -122,6 +128,16 @@ export function CityExperience() {
           <h2>{c.title}</h2>
           <p>{c.text}</p>
           <div className="tags">{c.tags.map((t) => <span key={t}>{t}</span>)}</div>
+          <nav className="secs" aria-label={`${c.title} sections`}>
+            {SATS.filter((s) => s.bi === i).map((s) => (
+              <a key={s.idx} href={s.href}
+                onClick={(e) => { e.preventDefault(); store.hoverSat = -1; store.api.openSection(s.idx); }}
+                onMouseEnter={() => { store.hoverSat = s.idx; }} onMouseLeave={() => { store.hoverSat = -1; }}
+                onFocus={() => { store.hoverSat = s.idx; }} onBlur={() => { store.hoverSat = -1; }}>
+                <b>{s.num}</b>{s.label}
+              </a>
+            ))}
+          </nav>
           <a className="btn primary" href={c.href} onClick={(e) => { e.preventDefault(); store.api.openBlueprint(i, c.href); }}>
             Learn more →
           </a>

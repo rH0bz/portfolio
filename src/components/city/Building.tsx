@@ -16,7 +16,7 @@ export function setH(b: BuildingRT, h: number) {
 }
 
 /** City edges: rounded boxes get clean box edges, everything else uses its own edges. */
-const cityEdges = (geo: THREE.BufferGeometry, wa?: number) =>
+export const cityEdges = (geo: THREE.BufferGeometry, wa?: number) =>
   new THREE.EdgesGeometry(geo.userData.box ? new THREE.BoxGeometry(...(geo.userData.box as [number, number, number])) : geo, wa ?? 25);
 
 interface Measure {

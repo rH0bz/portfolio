@@ -10,6 +10,7 @@ import { CityDirector } from './Director';
 import { COL, PROJECTS } from './models';
 import { Pipes } from './Pipes';
 import { Robot } from './Robot';
+import { Satellites } from './Satellites';
 import type { CityStore } from './store';
 
 function RoomEnv({ intensity }: { intensity: number }) {
@@ -98,6 +99,7 @@ function CityWorld({ store }: { store: CityStore }) {
       {PROJECTS.map((p, i) => (
         <Building key={p.id} i={i} p={p} store={store} />
       ))}
+      <Satellites store={store} />
       <Pipes store={store} />
       <Robot store={store} />
       <BitsMesh store={store} />

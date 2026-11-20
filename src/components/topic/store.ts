@@ -38,6 +38,8 @@ export interface TopicUI {
 
 export interface TopicStore {
   n: number;
+  /** section to open at (from the URL hash, e.g. /websites#seo-ready) */
+  start: number;
   clock: { time: number; dt: number };
   stations: (StationRT | undefined)[];
   /** chevrons, cranes, clouds… animated every frame */
@@ -56,6 +58,7 @@ export interface TopicStore {
 export function createTopicStore(n: number): TopicStore {
   return {
     n,
+    start: 0,
     clock: { time: 0, dt: 0 },
     stations: [],
     movers: [],

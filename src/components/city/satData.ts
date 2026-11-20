@@ -1,0 +1,31 @@
+import { TOPICS, sectionSlug, type ModelKey } from '@/content/topics';
+import { PROJECTS } from './models';
+
+/** One small topic-section model next to its building on the city. Derived from the topic content,
+ *  so editing a topic's sections in src/content/topics.ts updates the city too. */
+export interface SatDef {
+  idx: number;
+  bi: number; // building index (PROJECTS)
+  j: number; // satellite number 0..3 → topic section j + 1
+  obj: ModelKey;
+  label: string;
+  num: string; // "01"
+  href: string; // /websites#seo-ready
+  accent: number;
+  pos: [number, number]; // world [x, z]
+}
+
+export const SATS: SatDef[] = PROJECTS.flatMap((p, bi) => {
+  const t = TOPICS.find((x) => x.back === p.id);
+  if (!t) return [];
+  return t.sections.slice(1, 1 + p.sats.length).map((s, j) => ({
+    bi,
+    j,
+    obj: s.obj,
+    label: s.label,
+    num: String(j + 1).padStart(2, '0'),
+    href: `/${t.slug}#${sectionSlug(s.label)}`,
+    accent: parseInt(t.accent.slice(1), 16),
+    pos: [p.pos[0] + p.sats[j][0], p.pos[1] + p.sats[j][1]] as [number, number],
+  }));
+}).map((d, idx) => ({ ...d, idx }));

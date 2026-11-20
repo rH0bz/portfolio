@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { calloutsFor, type Topic } from '@/content/topics';
+import { calloutsFor, sectionFromHash, type Topic } from '@/content/topics';
 import { pad2 } from '@/lib/math';
 import { setFlag, takeFlag } from '@/lib/nav';
 import { MINIMAP, TopicDirector } from './Director';
@@ -52,6 +52,7 @@ export function TopicExperience({ topic }: { topic: Topic }) {
 
   // arrived via a blueprint transition? skip the slow loader
   useIsoLayoutEffect(() => {
+    store.start = sectionFromHash(topic, location.hash);
     if (takeFlag('bp-arrive')) {
       setLoader({ step: LOAD_STEPS.length, hide: false, quick: false, text: 'Blueprint ready' });
       const t = setTimeout(() => setLoader((l) => ({ ...l, hide: true })), 120);

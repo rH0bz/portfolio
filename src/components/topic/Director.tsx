@@ -26,14 +26,21 @@ export function TopicDirector({ store }: { store: TopicStore }) {
   const H = () => innerHeight * 1.7;
 
   useEffect(() => {
-    store.api.goTo = (i: number) => scrollTo({ top: i * H() + (i === 0 ? 0 : H() * 0.72), behavior: 'smooth' });
-    // every visit starts at section 01 (ignore remembered scroll positions and back/forward cache)
+    const sectionY = (i: number) => i * H() + (i === 0 ? 0 : H() * 0.72);
+    store.api.goTo = (i: number) => scrollTo({ top: sectionY(i), behavior: 'smooth' });
+    // every visit starts at section 01 — or at the section named in the URL (#seo-ready), fully drawn
+    // (ignores remembered scroll positions and the back/forward cache)
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    const restart = () => { scrollTo(0, 0); R.target = R.smooth = 0; R.time = 0; };
-    scrollTo(0, 0);
+    const restart = () => {
+      const y = sectionY(store.start);
+      scrollTo(0, y);
+      R.target = R.smooth = y;
+      R.time = store.start ? 3 : 0;
+    };
+    restart();
     const onScroll = () => { R.target = scrollY; };
-    const onLoad = () => { if (scrollY) restart(); };
-    const onShow = (e: PageTransitionEvent) => { if (e.persisted || scrollY) restart(); };
+    const onLoad = () => { if (Math.abs(scrollY - sectionY(store.start)) > 1) restart(); };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) restart(); };
     const onMove = (e: PointerEvent) => R.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('load', onLoad);
