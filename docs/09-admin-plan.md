@@ -1,6 +1,6 @@
 # Admin plan: content management & control
 
-Agreed on 2026-12-16. **Status: Phase 1 built and working locally (2026-12-16). Next: GitHub mode setup (owner steps under "Phase 1 go-live"), then Phase 2.** Update the status line and the checklist at the bottom as phases land.
+Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Paused at go-live step 1: the owner creates the GitHub App (see "Phase 1 go-live"). Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
 
 ## Goal
 
@@ -87,13 +87,30 @@ All free tiers: GitHub, Vercel Hobby (Edge Config, functions), Upstash/Neon, Res
 - `robots.txt` disallows `/keystatic` and `/api/`.
 - Verified: build passes; Keystatic's reader parses all 23 files; an edit + save in the editor round-trips and the page still renders; public page bundles contain no editor or zod code.
 
-### Phase 1 go-live (owner steps)
-1. Locally: `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` in `.env.local`, restart dev, open `/keystatic` → "Create GitHub App" (GitHub asks you to approve) → Keystatic writes the 4 env vars into `.env`. Move them to `.env.local` (never commit), remove the storage line.
-2. Vercel → Settings → Environment Variables: add the 4 vars (Production + Preview). In the GitHub App settings add the callback URL `https://robs-portfolio-three.vercel.app/api/keystatic/github/oauth/callback`.
-3. Install the GitHub App on the repo (only this repo).
-4. GitHub → Settings → Branches → rule for `main`: require a pull request + 1 approval (the owner); restrict who can push/merge.
-5. Vercel → Deployment Protection: turn off Vercel Authentication for previews (or use share links) so editors can see previews.
-6. Add editors as repo collaborators (Write).
+### Phase 1 go-live (owner steps) — paused at step 1, 2026-12-16
+Where things stand: Phase 1 is pushed (7bb5a44). The live `/keystatic` shows "isn't set up yet" until step 3.
+Locally, `.env.local` already has `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`. Commit 62557b9 (dev-only `allowedDevOrigins: ['127.0.0.1']`) is local and not pushed; the live site doesn't need it.
+
+1. **Create the GitHub App (local).**
+   - Run `npm run dev` and open **http://127.0.0.1:3000/keystatic**. Use 127.0.0.1, not localhost: Keystatic's GitHub mode redirects there.
+   - Click **Log in with GitHub** to reach the Keystatic Setup page.
+   - **Deployed App URL:** `https://robs-portfolio-three.vercel.app`. This adds the live sign-in callback automatically.
+   - Leave **Organization** blank, click **Create GitHub App**, then confirm on GitHub.
+   - Keystatic writes 4 keys into `.env`, which is gitignored. Never paste them in chat or commit them.
+   - Restart the dev server so it reads `.env`.
+2. **Install the app.** Log in with GitHub again and install the app on **Only select repositories → portfolio**. Saving in the editor now creates a `content/…` branch.
+3. **Vercel → Settings → Environment Variables (Production).**
+   - Add `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`, copied from `.env`.
+   - Do not add `NEXT_PUBLIC_KEYSTATIC_STORAGE`.
+   - **Redeploy**: `NEXT_PUBLIC_*` values are baked in at build time.
+   - Test by signing in at `https://robs-portfolio-three.vercel.app/keystatic`.
+4. **GitHub branch rule.** Repo → Settings → Branches (or Rules → Rulesets) → `main`: require a pull request with 1 approval, and don't allow bypassing (the owner may be the only bypass).
+   - Resulting flow: an editor saves, then clicks **Create pull request** in the editor; Vercel builds a preview; the owner reviews and merges, which publishes.
+5. **Vercel → Deployment Protection.** Turn off Vercel Authentication for previews, so editors can open preview links.
+6. **Collaborators.** Add each editor as a repo collaborator with **Write** access.
+7. **Optional.** Remove `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` from `.env.local` so local editing writes files directly again.
+
+Known harmless dev-overlay "1 Issue" on `/keystatic/setup`: a React `value` without `onChange` warning inside Keystatic's own form, plus a refresh-token 404 while logged out.
 
 ## Open decisions (ask before the relevant phase)
 - Phase 4: switch to a contact form, or keep mailto?
