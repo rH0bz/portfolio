@@ -1,5 +1,6 @@
 import { Fragment, type MouseEvent, type ReactNode } from 'react';
 import { TOPICS, type Section, type Topic } from '@/content/topics';
+import { mailto } from '@/lib/site';
 
 /** Renders "Text <em>highlight</em>" titles without innerHTML. */
 export function richTitle(title: string): ReactNode {
@@ -9,7 +10,7 @@ export function richTitle(title: string): ReactNode {
   });
 }
 
-/** Placeholder "screenshot" drawn as a blueprint (swap for a real image later). */
+/** Illustrative "screenshot" drawn as a blueprint (swap for a real image later). */
 function mockSvg(kind: Topic['mock'], a: string, s: string) {
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   const head = '<rect width="400" height="220" rx="10" fill="#f3f7fb"/><rect width="400" height="26" rx="10" fill="#fff"/><circle cx="16" cy="13" r="4" fill="#ff6b6b"/><circle cx="30" cy="13" r="4" fill="#ffc83d"/><circle cx="44" cy="13" r="4" fill="#2fbf71"/><rect x="70" y="8" width="180" height="10" rx="5" fill="#e6edf5"/>';
@@ -30,7 +31,7 @@ function mockSvg(kind: Topic['mock'], a: string, s: string) {
   let svg = (head + body).replaceAll(`fill="${a}"`, 'fill="rgba(255,255,255,.22)"').replaceAll(`stroke="${a}"`, 'stroke="#fff"');
   svg = svg.replace(/fill="#[0-9a-fA-F]{3,6}"/g, 'fill="none"').replaceAll('stroke="#dfe7f0"', 'stroke="rgba(255,255,255,.35)"');
   svg = svg.replaceAll('<rect ', '<rect stroke="#fff" stroke-width="1.2" ').replaceAll('<circle ', '<circle stroke="#fff" stroke-width="1.2" ');
-  return `<svg viewBox="0 0 400 220" role="img" aria-label="Placeholder screenshot (blueprint)">${svg}</svg>`;
+  return `<svg viewBox="0 0 400 220" role="img" aria-label="Blueprint illustration">${svg}</svg>`;
 }
 
 interface PanelProps {
@@ -39,32 +40,29 @@ interface PanelProps {
   show: boolean;
   goTo: (i: number) => void;
   nav: (href: string) => (e: MouseEvent) => void;
-  last: number;
 }
 
-export function Panel({ t, s, show, goTo, nav, last }: PanelProps) {
+export function Panel({ t, s, show, goTo, nav }: PanelProps) {
   const H = s.kind === 'intro' ? 'h1' : 'h2';
   const go = (i: number) => (e: MouseEvent) => { e.preventDefault(); goTo(i); };
   return (
-    <section className={`panel${show ? ' show' : ''}`} data-label={s.label}>
+    <section className={`panel${s.kind === 'work' ? ' work' : ''}${show ? ' show' : ''}`} data-label={s.label} inert={!show}>
       <div className="kick">{s.kick}</div>
       <H>{richTitle(s.title)}</H>
       <p>{s.text}</p>
       {s.kind === 'intro' && (
         <>
-          <div className="stats">
-            {s.stats.map(([v, l]) => <div key={l} className="stat box"><b>{v}</b><small>{l}</small></div>)}
-          </div>
+          <Highlights items={s.highlights} />
           <div className="row">
-            <a className="btn primary" href="#" onClick={go(last)}>Start a project</a>
+            <a className="btn primary" href={mailto(t.subject)}>Start a project</a>
             <a className="btn" href="#" onClick={go(1)}>See how it works →</a>
           </div>
         </>
       )}
       {s.kind === 'features' && (
         <div className="feats">
-          {s.feats.map(([e, a, b], n) => (
-            <div key={a} className="feat box"><em>0{n + 1}</em><span>{e}</span><b>{a}</b><small>{b}</small></div>
+          {s.feats.map((a, n) => (
+            <div key={a} className="feat box"><em>0{n + 1}</em><b>{a}</b></div>
           ))}
         </div>
       )}
@@ -74,21 +72,12 @@ export function Panel({ t, s, show, goTo, nav, last }: PanelProps) {
           <figcaption>{s.caption}</figcaption>
         </figure>
       )}
-      {s.kind === 'stats' && (
-        <>
-          <div className="stats big">
-            {s.stats.map(([v, l]) => <div key={l} className="stat box"><b>{v}</b><small>{l}</small></div>)}
-          </div>
-          <div className="quote box">
-            <div className="av">{s.quote[1][0]}</div>
-            <div><q>“{s.quote[0]}”</q><small>{s.quote[1]} — {s.quote[2]}</small></div>
-          </div>
-        </>
-      )}
+
+      {s.kind === 'highlights' && <Highlights items={s.highlights} />}
       {s.kind === 'cta' && (
         <>
           <div className="row">
-            <a className="btn primary" href="#" onClick={(e) => e.preventDefault()}>Start a project</a>
+            <a className="btn primary" href={mailto(t.subject)}>Start a project</a>
             <a className="btn" href={`/#${t.back}`} onClick={nav(`/#${t.back}`)}>← Back to the city</a>
           </div>
           <div className="others">
@@ -102,5 +91,13 @@ export function Panel({ t, s, show, goTo, nav, last }: PanelProps) {
         </>
       )}
     </section>
+  );
+}
+
+function Highlights({ items }: { items: string[] }) {
+  return (
+    <ul className="hls">
+      {items.map((h) => <li key={h} className="hl box">{h}</li>)}
+    </ul>
   );
 }

@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { calloutsFor, sectionFromHash, type Topic } from '@/content/topics';
+import { WORK } from '@/content/projects';
+import { calloutsFor, sectionFromHash, workCallouts, type Topic } from '@/content/topics';
 import { pad2 } from '@/lib/math';
+import { mailto } from '@/lib/site';
 import { setFlag, takeFlag } from '@/lib/nav';
 import { MINIMAP, TopicDirector } from './Director';
 import { NOTES } from './models';
@@ -14,6 +16,7 @@ import { Station } from './Station';
 import { PAPER, createTopicStore, type TopicStore, type TopicUI } from './store';
 import { Street } from './Street';
 import { setTextFamily } from './text';
+import { ProjectModal, WorkTray } from './Work';
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Measuring twice…', 'Ready'];
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -33,7 +36,7 @@ const TopicCanvas = memo(function TopicCanvas({ topic, store }: { topic: Topic; 
       <color attach="background" args={[PAPER]} />
       <fog attach="fog" args={[PAPER, 50, 135]} />
       {topic.sections.map((s, i) => (
-        <Station key={i} i={i} obj={s.obj} notes={(calloutsFor(s) ?? NOTES[s.obj]).slice(0, 3)} accent={accent} hi={hi} store={store} />
+        <Station key={i} i={i} obj={s.obj} notes={(s.kind === 'work' ? workCallouts(topic) : calloutsFor(s) ?? NOTES[s.obj]).slice(0, 3)} accent={accent} hi={hi} store={store} />
       ))}
       <Street n={topic.sections.length} hi={hi} store={store} />
       <SparksMesh store={store} />
@@ -48,6 +51,9 @@ export function TopicExperience({ topic }: { topic: Topic }) {
   const [ui, setUIState] = useState<TopicUI>({ k: 0, show: false, done: topic.sections.map(() => false) });
   const [loader, setLoader] = useState({ step: 0, hide: false, quick: false, text: '' });
   const [fontReady, setFontReady] = useState(false);
+  const [openWork, setOpenWork] = useState<number | null>(null);
+  const work = WORK[topic.slug] ?? [];
+  const closeWork = useCallback(() => setOpenWork(null), []);
   store.setUI = useCallback((patch: Partial<TopicUI>) => setUIState((s) => ({ ...s, ...patch })), []);
 
   // arrived via a blueprint transition? skip the slow loader
@@ -96,12 +102,12 @@ export function TopicExperience({ topic }: { topic: Topic }) {
   }, []);
   const goTo = useCallback((i: number) => store.api.goTo(i), [store]);
 
-  const vars = { '--accent': topic.accent, '--hi': topic.hi } as CSSProperties;
+  const vars = { '--accent': topic.accent, '--hi': topic.hi, '--soft': topic.soft } as CSSProperties;
   const k = ui.k;
   const pct = (Math.min(loader.step, LOAD_STEPS.length) / LOAD_STEPS.length) * 100;
 
   return (
-    <div style={vars}>
+    <div style={vars} className={topic.sections[k].kind === 'work' && ui.show ? 'on-work' : undefined}>
       <div id="app" aria-hidden="true">{fontReady && <TopicCanvas topic={topic} store={store} />}</div>
       <div className="fade" />
       <main>
@@ -115,12 +121,16 @@ export function TopicExperience({ topic }: { topic: Topic }) {
           <a className="brand" href="/" onClick={nav('/')}>Robs<span>.</span></a>
           <span className="chip"><i />{topic.name}</span>
         </div>
-        <a className="btn primary" href="#" onClick={(e) => { e.preventDefault(); goTo(N - 1); }}>Start a project</a>
+        <a className="btn primary" href={mailto(topic.subject)}>Start a project</a>
       </header>
 
       {topic.sections.map((s, i) => (
-        <Panel key={i} t={topic} s={s} show={i === k && ui.show} goTo={goTo} nav={nav} last={N - 1} />
+        <Panel key={i} t={topic} s={s} show={i === k && ui.show} goTo={goTo} nav={nav} />
       ))}
+      {work.length > 0 && (
+        <WorkTray t={topic} items={work} show={topic.sections[k].kind === 'work' && ui.show} onOpen={setOpenWork} />
+      )}
+      <ProjectModal t={topic} items={work} index={openWork} onClose={closeWork} onGo={setOpenWork} />
 
       <nav className="ui steps" aria-label="Sections">
         {topic.sections.map((s, i) => (

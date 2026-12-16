@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
+import { SiteAudit } from '@/components/audit/SiteAudit';
 import { CARDS, HERO, OUTRO, RESUME } from '@/content/city';
 import { pad2 } from '@/lib/math';
 import { takeFlag } from '@/lib/nav';
+import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
 import { CityCanvas } from './CityScene';
 import { PROJECTS } from './models';
 import { SATS } from './satData';
@@ -22,6 +24,8 @@ export function CityExperience() {
     bubble: 'Hi there!', bubbleOn: false, hint: 'Drag to look around · tap the robot', hintOn: false,
   });
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const closeAudit = useCallback(() => setAuditOpen(false), []);
   const [loader, setLoader] = useState({ step: 0, hide: false });
 
   store.setUI = useCallback((patch: Partial<CityUI>) => setUIState((s) => ({ ...s, ...patch })), []);
@@ -88,15 +92,17 @@ export function CityExperience() {
         </div>
       </div>
       <div className="ui hud-tr">
+        <button className="btn" onClick={() => setAuditOpen(true)}><span className="lg">Free </span>SEO audit</button>
         <button className="btn primary" onClick={() => setResumeOpen(true)}>View résumé</button>
       </div>
+      <SiteAudit open={auditOpen} onClose={closeAudit} />
 
       <header className="ui hero" ref={(el) => { store.dom.hero = el; }}>
         <div className="kick">{HERO.kick}</div>
         <h1>{HERO.titleA}<span>{HERO.titleB}</span></h1>
         <p>{HERO.text}</p>
         <div className="row">
-          <a className="btn primary" href="#contact" onClick={(e) => { e.preventDefault(); store.api.scrollToEnd(); }}>Start a project</a>
+          <a className="btn primary" href={mailto()}>Start a project</a>
           <button className="btn" onClick={() => store.api.goTo(0)}>See my work ↓</button>
         </div>
       </header>
@@ -115,7 +121,7 @@ export function CityExperience() {
         ))}
       </nav>
 
-      <FreePlay store={store} />
+      <FreePlay store={store} active={ui.free} />
       <div className="ui bubble" ref={(el) => { store.dom.bubble = el; }}>Hi there!</div>
       <div className={`ui draghint${ui.hintOn ? ' show' : ''}`}>
         <b>⟷</b>
@@ -123,8 +129,8 @@ export function CityExperience() {
       </div>
 
       {CARDS.map((c, i) => (
-        <article key={c.title} className={`ui card${ui.card === i ? ' show' : ''}`}>
-          <div className="kick">● Project {pad2(i + 1)} · Live</div>
+        <article key={c.title} className={`ui card${ui.card === i ? ' show' : ''}`} inert={ui.card !== i}>
+          <div className="kick">● {pad2(i + 1)} · Live</div>
           <h2>{c.title}</h2>
           <p>{c.text}</p>
           <div className="tags">{c.tags.map((t) => <span key={t}>{t}</span>)}</div>
@@ -144,30 +150,43 @@ export function CityExperience() {
         </article>
       ))}
 
-      <section className={`ui outro${ui.outro ? ' show' : ''}`}>
+      <section className={`ui outro${ui.outro ? ' show' : ''}`} inert={!ui.outro}>
         <div className="kick">{OUTRO.kick}</div>
         <h2>{OUTRO.title}</h2>
         <p>{OUTRO.text}</p>
         <div className="row">
-          <a className="btn primary" href="#" onClick={(e) => e.preventDefault()}>Start a project</a>
+          <a className="btn primary" href={mailto()}>Start a project</a>
           <button className="btn" onClick={() => store.api.enterFree()}>🎮 Free play</button>
           <button className="btn" onClick={() => setResumeOpen(true)}>View résumé</button>
           <button className="btn" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>↺ Replay</button>
         </div>
+        <p className="mail">or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
       </section>
 
       <div className={`ui modal${resumeOpen ? ' show' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) setResumeOpen(false); }}
-        role="dialog" aria-modal="true" aria-label="Résumé" aria-hidden={!resumeOpen}>
+        role="dialog" aria-modal="true" aria-label="Résumé" inert={!resumeOpen}>
         <article className="sheet">
-          <h1>{RESUME.name}</h1>
+          <h2 className="title">{RESUME.name}</h2>
           <div className="sub">{RESUME.sub}</div>
           <h3>About</h3>
           <p>{RESUME.about}</p>
-          <h3>What I build</h3>
-          <ul>{RESUME.builds.map((b) => <li key={b}>{b}</li>)}</ul>
-          <h3>Leadership</h3>
-          <p>{RESUME.leadership}</p>
-          <div className="row"><button className="btn primary" onClick={() => setResumeOpen(false)}>Back to the city</button></div>
+          <h3>Capabilities</h3>
+          <ul className="caps">{RESUME.capabilities.map((c) => <li key={c.area}><b>{c.area}</b>{c.items}</li>)}</ul>
+          <h3>Experience</h3>
+          <ul className="exp">
+            {RESUME.experience.map((x) => <li key={x.company}><b>{x.role}</b><span>{x.company}</span><small>{x.period}</small></li>)}
+          </ul>
+          <h3>Education</h3>
+          <ul>{RESUME.education.map((e) => <li key={e}>{e}</li>)}</ul>
+          <h3>Contact</h3>
+          <p className="contact">
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </p>
+          <div className="row">
+            <a className="btn primary" href={mailto()}>Start a project</a>
+            <button className="btn" onClick={() => setResumeOpen(false)}>Back to the city</button>
+          </div>
         </article>
       </div>
 
@@ -191,7 +210,7 @@ export function CityExperience() {
 }
 
 /** Free-play overlay: on-screen joystick + up/down buttons (keyboard is handled by the director). */
-function FreePlay({ store }: { store: CityStore }) {
+function FreePlay({ store, active }: { store: CityStore; active: boolean }) {
   const joy = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLElement>(null);
   const pid = useRef<number | null>(null);
@@ -221,7 +240,7 @@ function FreePlay({ store }: { store: CityStore }) {
   });
 
   return (
-    <div className="ui fp">
+    <div className="ui fp" inert={!active}>
       <div className="fp-top">🎮 Free play <span>WASD / arrows to fly · Space / Shift up &amp; down · drag to turn</span></div>
       <button className="btn primary fp-exit" onClick={() => store.api.exitFree()}>Exit free play</button>
       <div className="joy" ref={joy} aria-label="Move joystick"

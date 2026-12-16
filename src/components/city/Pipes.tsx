@@ -11,7 +11,7 @@ import type { CityStore, PipeRT } from './store';
 const PY = 0.55;
 const ROUTES: Record<string, [number, number][]> = {
   wp: [[-12, -10], [-3, -10], [-3, -3]],
-  cloud: [[-1, -17], [-1, -3]],
+  toolkit: [[-1, -17], [-1, -3]],
   laravel: [[11, -11], [11, -3], [3, -3]],
   hubspot: [[11, 11], [3, 11], [3, 3]],
   shopify: [[-11, 11], [-11, 3], [-3, 3]],

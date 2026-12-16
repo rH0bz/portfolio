@@ -23,11 +23,11 @@ src/
 ├── app/
 │   ├── (city)/layout.tsx, page.tsx       ← "/"        main page (clay theme, city.css)
 │   ├── (topic)/layout.tsx                ← topic root layout (blueprint theme, topic.css)
-│   ├── (topic)/[slug]/page.tsx           ← "/websites", "/cloud", … (one static page per topic)
+│   ├── (topic)/[slug]/page.tsx           ← "/websites", "/toolkit", … (one static page per topic)
 │   ├── sitemap.ts, robots.ts, icon.svg
 ├── content/
 │   ├── city.ts        ← hero, project cards, outro, résumé text
-│   └── topics.ts      ← all six topic pages (sections, stats, quotes…)
+│   └── topics.ts      ← all six topic pages (sections, highlights, features…)
 ├── components/
 │   ├── city/          ← CityExperience (HTML UI), CityScene (canvas), models (6 buildings),
 │   │                    Building, Pipes, Robot, Director (scroll timeline, camera, free play, transitions)
@@ -59,6 +59,13 @@ Set in `src/lib/site.ts`, resolved at build time:
 2. Vercel's production domain (automatic, e.g. `https://portfolio-xyz.vercel.app`)
 3. `http://localhost:3000` locally
 
+## Free SEO audit (`/api/audit`)
+
+The "Free SEO audit" button on the main page runs Google PageSpeed Insights (Lighthouse scores + Core Web Vitals) and our own technical SEO checks (`src/lib/audit/`) on any public URL.
+
+- **Needs `PSI_API_KEY`.** Without it, Google's shared anonymous quota is almost always used up and only the SEO checklist works. Get a free key: Google Cloud Console → enable *PageSpeed Insights API* → Credentials → Create API key (restrict it to that API). Add it in Vercel → Settings → Environment Variables, and locally in `.env.local` as `PSI_API_KEY=…`.
+- The server fetches visitor-supplied URLs, so `src/lib/audit/safeFetch.ts` blocks private/internal addresses (checked at connect time), non-standard ports, long redirect chains and oversized responses. Audits are limited to 8 per IP per 10 minutes per server instance.
+
 ## Deploy (Vercel + GitHub)
 
 1. Push to GitHub (`main`).
@@ -68,5 +75,6 @@ Set in `src/lib/site.ts`, resolved at build time:
 ## Notes
 
 - `docs/` holds the original guides from the no-build prototype. The scene logic and behaviour are the same; file locations differ (see Structure above).
-- ⚠️ All project text, numbers, quotes and screenshots are still **placeholders**.
-- ⚠️ "Start a project" buttons don't go anywhere yet.
+- Copy updated from the résumé (Dec 2026). No testimonials or unverified numbers on purpose.
+- ⚠️ Section-02 images are blueprint illustrations, not real project screenshots yet.
+- "Start a project" buttons open an email to the address in `src/lib/site.ts` (`CONTACT_EMAIL`).

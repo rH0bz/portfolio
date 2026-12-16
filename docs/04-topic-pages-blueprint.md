@@ -64,12 +64,12 @@ Each builder is `name({ add, group, mat, wireMat, faintMat }, A) { … return [[
 
 | Topic | Sections → models |
 |-------|-------------------|
-| Business Websites | `browser` → `blocks` → `seo` → `shield` → `rocket` |
-| Cloud & Hosting | `cloud` → `gauge` → `shield` → `database` → `board` |
-| Custom Web Apps | `machine` → `gears` → `board` → `kanban` → `integrations` |
-| Marketing Websites | `board` → `browser` → `funnel` → `contacts` → `bars` |
-| Online Stores | `storefront` → `phone` → `cart` → `coins` → `packages` |
-| Interactive | `molecule` → `cubes` → `bounce` → `cursor` → `rocket` |
+| Business Websites | `browser` → `blocks` → `kanban` → `seo` → `board` → `rocket` |
+| Toolkit | `integrations` → `browser` → `blocks` → `cloud` → `seo` → `rocket` |
+| Custom Web Apps | `machine` → `integrations` → `kanban` → `board` → `database` → `gears` |
+| Marketing Websites | `board` → `browser` → `bars` → `funnel` → `contacts` → `envelope` |
+| Online Stores | `storefront` → `cart` → `phone` → `gauge` → `coins` → `packages` |
+| Interactive Experiences | `molecule` → `cubes` → `bounce` → `cursor` → `browser` → `rocket` |
 
 **Add a new model:**
 ```js

@@ -42,7 +42,7 @@ index.html (clay city, vertical scroll)
 | Main-page building id | Card | Topic page |
 |---|---|---|
 | `wp` | Business Websites | `websites.html` |
-| `cloud` | Cloud & Hosting | `cloud.html` |
+| `toolkit` | Toolkit | `toolkit.html` |
 | `laravel` | Custom Web Apps | `web-apps.html` |
 | `hubspot` | Marketing Websites | `marketing.html` |
 | `shopify` | Online Stores | `stores.html` |

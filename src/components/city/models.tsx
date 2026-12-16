@@ -40,25 +40,33 @@ const WpModel = memo(function WpModel() {
   );
 });
 
-const CLOUD_PUFFS: [number, number, number, number][] = [[0, 0, 0, 1.25], [1.2, -0.25, 0, 0.95], [-1.2, -0.3, 0, 0.9], [0.45, 0.55, 0.2, 0.95], [-0.5, 0.4, -0.2, 0.85]];
+/** stacked "tool blocks": one per stack on the city (WordPress, Laravel, HubSpot, Shopify, React) */
+const TOOL_BLOCKS = [COL.blue, 0xff4b3e, 0xff7a45, 0x2fbf71, 0x6a5cff];
 
-const CloudModel = memo(function CloudModel() {
+const ToolkitModel = memo(function ToolkitModel() {
   return (
     <>
       <Part geo={RB(8.6, 0.5, 5)} color={COL.white} p={[0, 0.25, 0]} />
-      {[-1, 0, 1].map((i) => (
-        <group key={i}>
-          <Part geo={RB(2.1, 3.8, 3, 0.2)} color={COL.white} p={[i * 2.75, 2.4, 0]} />
-          <Part geo={RB(1.5, 2.8, 0.08, 0.05)} color={COL.navy} p={[i * 2.75, 2.4, 1.52]} noWire />
-          {range(3).map((j) => (
-            <Part key={j} geo={RB(1.1, 0.14, 0.05, 0.03)} color={j === 1 ? COL.yellow : 0x6cc4ff} p={[i * 2.75, 1.5 + j * 0.9, 1.58]} noWire
-              anim={(m, t) => (m.material.emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 3 + i * 2 + j))} />
-          ))}
-        </group>
+      {/* toolbox */}
+      <Part geo={RB(4.4, 2.3, 2.6, 0.22)} color={COL.white} p={[-1.4, 1.65, 0]} />
+      <Part geo={RB(4.6, 0.4, 2.8, 0.14)} color={0x14b8a6} p={[-1.4, 3, 0]} />
+      {[1.25, 2.05].map((y) => <Part key={y} geo={RB(3.8, 0.08, 0.05, 0.03)} color={COL.navy} p={[-1.4, y, 1.32]} noWire />)}
+      {[-2.6, -0.2].map((x) => <Part key={x} geo={RB(0.6, 0.18, 0.06, 0.04)} color={COL.yellow} p={[x, 1.65, 1.33]} noWire />)}
+      <Part geo={Tor(0.75, 0.12, 10, 28, Math.PI)} color={COL.navy} p={[-1.4, 3.2, 0]} wa={40} />
+      {/* wrench leaning on the box */}
+      <group position={[1.6, 0.5, 0.9]} rotation={[0, 0, 0.32]}>
+        <Part geo={RB(0.36, 3.4, 0.22, 0.1)} color={COL.steel} p={[0, 1.7, 0]} />
+        <Part geo={Tor(0.42, 0.15, 10, 28, Math.PI * 1.4)} color={COL.steel} p={[0, 3.6, 0]} rot={[0, 0, -Math.PI * 0.2]} wa={40} />
+      </group>
+      {/* tool blocks, gently bobbing */}
+      {TOOL_BLOCKS.map((c, i) => (
+        <Part key={i} geo={RB(0.9, 0.9, 0.9, 0.12)} color={c} p={[3.1, 0.95 + i * 0.95, -0.6]} rot={[0, i * 0.35, 0]} noWire
+          anim={(m, t) => (m.rotation.y = i * 0.35 + Math.sin(t * 0.8 + i) * 0.25)} />
       ))}
-      {CLOUD_PUFFS.map(([x, y, z, r], k) => (
-        <Part key={k} geo={Sph(r, 28, 20)} color={0xffffff} p={[x, 7 + y, z]} wa={25} anim={(m, t) => (m.position.y = 7 + y + Math.sin(t * 1.2) * 0.3)} />
-      ))}
+      {/* floating gear */}
+      <Part geo={gearGeo(1, 0.82, 12, 0.35)} color={COL.yellow} p={[-1.4, 6, 0]} wa={30}
+        anim={(m, t, dt) => { m.rotation.z += dt * 0.6; m.position.y = 6 + Math.sin(t) * 0.3; }} />
+      <Part geo={Sph(0.45)} color={0x14b8a6} p={[-1.4, 6, 0]} noWire anim={(m, t) => (m.position.y = 6 + Math.sin(t) * 0.3)} />
     </>
   );
 });
@@ -159,7 +167,7 @@ export interface Project {
 export const PROJECTS: Project[] = [
   { id: 'wp', name: 'Business Websites', pos: [-12, -10], accent: COL.blue, Model: WpModel,
     sats: [[-7.5, 3.5], [-7.5, -2.5], [-3, -6.5], [3, -6.5]] },
-  { id: 'cloud', name: 'Cloud & Hosting', pos: [-1, -17], accent: 0x4fb3ff, Model: CloudModel,
+  { id: 'toolkit', name: 'Toolkit', pos: [-1, -17], accent: 0x14b8a6, Model: ToolkitModel,
     sats: [[-6, -6], [-1.5, -7.2], [3, -7.2], [7.5, -6]] },
   { id: 'laravel', name: 'Custom Web Apps', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel,
     sats: [[6.5, 3], [6.5, -3], [2.5, -7], [-3.5, -7]] },

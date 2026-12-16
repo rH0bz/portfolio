@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // this folder is the project root (ignore lockfiles in parent folders)
   turbopack: { root: process.cwd() },
+  // the old "Cloud & Hosting" topic became the Toolkit page
+  async redirects() {
+    return [{ source: '/cloud', destination: '/toolkit', permanent: true }];
+  },
   async headers() {
     return [
       {

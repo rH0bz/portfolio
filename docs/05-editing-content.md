@@ -1,6 +1,6 @@
 # 05 · Editing content
 
-> Everything you see is placeholder text. Replace it with real projects, numbers and client quotes before sharing.
+> The copy was updated from the résumé in Dec 2026. Testimonials and numeric stats were removed on purpose: only add them back with real, verifiable figures and attributed quotes. The section-02 images are still blueprint illustrations, not real screenshots.
 
 ## A. Main page (`site/index.html`)
 
@@ -54,13 +54,18 @@ Every section needs `obj`, `label`, `kind`, `kick`, `title` and `text`. Wrap a w
 
 | `kind` | Extra fields | Renders |
 |--------|--------------|---------|
-| `intro` | `stats=[(value, label) ×3]` | h1, 3 stat boxes, "Start a project" + "See how it works" |
-| `features` | `feats=[(emoji, title, text) ×3]` | 3 numbered feature boxes |
+| `intro` | `highlights=[text ×3]` | h1, 3 highlight boxes, "Start a project" (email) + "See how it works" |
+| `features` | `feats=[title ×3]` | 3 numbered feature boxes |
 | `image` | `caption` | Line-art mock screenshot + caption |
-| `stats` | `stats=[…×3]`, `quote=(text, name, company)` | Big numbers + testimonial |
+| `highlights` | `highlights=[text ×3]` | 3 highlight boxes |
+| `work` | none (cards come from `src/content/projects.ts` → `WORK[slug]`) | Row of project cards; clicking one opens the project popup |
 | `cta` | none | Buttons + links to the other 5 topics |
 
-Callouts are filled in automatically (stats for `intro`/`stats`, feature titles for `features`). For `image` and `cta` they come from `NOTES` in `topic.js`.
+Callouts are filled in automatically (highlights for `intro`/`highlights`, feature titles for `features`). For `image` and `cta` they come from `NOTES` in `topic.js`.
+
+### Project cards (`src/content/projects.ts`)
+
+Each topic's `work` section shows the projects listed under its slug in `WORK`. Fields: `title`, `platform`, `type`, `summary`, `skills`, `stack`, `art` (generated preview style), and optionally `year`, `client`, `description`, `live`, `caseStudy`, `images` (real screenshots: home, inner page, mobile). Entries with `sample: true` are labelled as sample data on the site — replace them with real projects, then remove the flag.
 
 ### Use a real screenshot instead of the mock
 
