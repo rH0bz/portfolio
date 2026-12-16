@@ -119,7 +119,7 @@ export function CityExperience({ content }: { content: CityContent }) {
 
       <header className="ui hero" ref={(el) => { store.dom.hero = el; }}>
         <div className="kick">{HERO.kick}</div>
-        <h1>{HERO.titleA}<span>{HERO.titleB}</span></h1>
+        <h1>{HERO.titleA}{' '}<span>{HERO.titleB}</span></h1>
         <p>{HERO.text}</p>
         <div className="row">
           <a className="btn primary" href={mailto()}>Start a project</a>
