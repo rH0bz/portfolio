@@ -4,18 +4,8 @@ import { z } from 'zod';
    (src/content/load.ts) — invalid content fails the build instead of breaking the live site.
    Types are derived from the schemas; client components must import them with `import type`. */
 
-export const MODEL_KEYS = [
-  'browser', 'blocks', 'seo', 'shield', 'rocket', 'cloud', 'gauge', 'database', 'gears', 'board',
-  'integrations', 'kanban', 'envelope', 'funnel', 'contacts', 'bars', 'storefront', 'phone', 'cart',
-  'coins', 'packages', 'molecule', 'cubes', 'bounce', 'cursor', 'machine',
-] as const;
-export const ART_KINDS = ['site', 'landing', 'dashboard', 'kanban', 'table', 'shop', 'api', 'cubes'] as const;
-/** the six buildings on the city (their 3D models live in src/components/city/models.tsx) */
-export const BUILDING_IDS = ['wp', 'toolkit', 'laravel', 'hubspot', 'shopify', 'react'] as const;
-
-export type ModelKey = (typeof MODEL_KEYS)[number];
-export type ArtKind = (typeof ART_KINDS)[number];
-export type BuildingId = (typeof BUILDING_IDS)[number];
+import { ART_KINDS, BUILDING_IDS, MOCKS, MODEL_KEYS } from './constants';
+export { ART_KINDS, BUILDING_IDS, MODEL_KEYS, type ArtKind, type BuildingId, type ModelKey } from './constants';
 
 const text = z.string().trim().min(1, 'must not be empty');
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a colour like #2f6bff');
@@ -70,7 +60,7 @@ export const topicSchema = z.strictObject({
   accent: hex,
   hi: hex,
   soft: hex,
-  mock: z.enum(['site', 'dashboard', 'shop']),
+  mock: z.enum(MOCKS),
   /** subject line of the "Start a project" email */
   subject: text,
   sections: z.array(sectionSchema).min(2).max(8)

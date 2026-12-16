@@ -12,7 +12,11 @@ Everything below section A describes the original no-build prototype. In the cur
 | `content/topics/<slug>.json` | One topic page each (file name = URL); `back` = its building, `order` = sort order |
 | `content/projects/<slug>.json` | One project card each; `topic` = page it appears on, `order` = position |
 
-Invalid content (missing field, bad colour, unknown topic…) **fails the build** with the file name and the problem. Planned admin UI: `docs/09-admin-plan.md`.
+Invalid content (missing field, bad colour, unknown topic…) **fails the build** with the file name and the problem.
+
+**Easiest way to edit: the content editor.** Run `npm run dev` and open <http://localhost:3000/keystatic>: forms for every file, saved straight to `/content` (then commit as usual). Once GitHub mode is set up, the same editor runs on the live site and saves to a branch for review (`docs/09-admin-plan.md`).
+
+Topic sections are stored the way the editor saves them, `{ "discriminant": "<kind>", "value": { obj, label, kick, title, text, … } }`. The site reads them as `{ kind, … }` (the kinds table below still applies).
 
 > The copy was updated from the résumé in Dec 2026. Testimonials and numeric stats were removed on purpose: only add them back with real, verifiable figures and attributed quotes. The section-02 images are still blueprint illustrations, not real screenshots.
 

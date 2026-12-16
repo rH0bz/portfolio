@@ -9,77 +9,89 @@
   "subject": "Project Inquiry",
   "sections": [
     {
-      "obj": "integrations",
-      "label": "Overview",
-      "kind": "intro",
-      "kick": "Toolkit",
-      "title": "The tools behind <em>every build.</em>",
-      "text": "The platforms, frameworks and services I use day to day—from Shopify, WordPress and HubSpot to Laravel, React and the hosting and DNS setup that takes a site live.",
-      "highlights": [
-        "Platforms & CMS",
-        "Frameworks",
-        "Hosting & DNS"
-      ]
+      "discriminant": "intro",
+      "value": {
+        "obj": "integrations",
+        "label": "Overview",
+        "kick": "Toolkit",
+        "title": "The tools behind <em>every build.</em>",
+        "text": "The platforms, frameworks and services I use day to day—from Shopify, WordPress and HubSpot to Laravel, React and the hosting and DNS setup that takes a site live.",
+        "highlights": [
+          "Platforms & CMS",
+          "Frameworks",
+          "Hosting & DNS"
+        ]
+      }
     },
     {
-      "obj": "browser",
-      "label": "Platforms",
-      "kind": "features",
-      "kick": "01 · Platforms & CMS",
-      "title": "Built on platforms <em>your team can run.</em>",
-      "text": "Shopify (Liquid, Online Store 2.0, Metafields, Admin & Storefront APIs), WordPress custom themes and blocks, and HubSpot CMS modules and templates.",
-      "feats": [
-        "Shopify & Liquid",
-        "WordPress",
-        "HubSpot CMS"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "browser",
+        "label": "Platforms",
+        "kick": "01 · Platforms & CMS",
+        "title": "Built on platforms <em>your team can run.</em>",
+        "text": "Shopify (Liquid, Online Store 2.0, Metafields, Admin & Storefront APIs), WordPress custom themes and blocks, and HubSpot CMS modules and templates.",
+        "feats": [
+          "Shopify & Liquid",
+          "WordPress",
+          "HubSpot CMS"
+        ]
+      }
     },
     {
-      "obj": "blocks",
-      "label": "Frameworks",
-      "kind": "features",
-      "kick": "02 · Frameworks & languages",
-      "title": "Full stack, <em>front to back.</em>",
-      "text": "Laravel, Lumen and PHP on the back end with MySQL and REST APIs; React, Next.js, Angular, TypeScript and Three.js on the front end; Node.js where it fits.",
-      "feats": [
-        "Laravel · Lumen · PHP",
-        "React · Next.js · Angular",
-        "TypeScript · Node.js · MySQL"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "blocks",
+        "label": "Frameworks",
+        "kick": "02 · Frameworks & languages",
+        "title": "Full stack, <em>front to back.</em>",
+        "text": "Laravel, Lumen and PHP on the back end with MySQL and REST APIs; React, Next.js, Angular, TypeScript and Three.js on the front end; Node.js where it fits.",
+        "feats": [
+          "Laravel · Lumen · PHP",
+          "React · Next.js · Angular",
+          "TypeScript · Node.js · MySQL"
+        ]
+      }
     },
     {
-      "obj": "cloud",
-      "label": "Hosting & DNS",
-      "kind": "highlights",
-      "kick": "03 · Hosting & DNS",
-      "title": "Launched on <em>solid ground.</em>",
-      "text": "Domain and DNS records, SSL, hosting setup and site migrations, and deployments on Vercel or AWS EC2—so every site goes live cleanly.",
-      "highlights": [
-        "Domain & DNS Records",
-        "SSL & Hosting Setup",
-        "Deployments & Migrations"
-      ]
+      "discriminant": "highlights",
+      "value": {
+        "obj": "cloud",
+        "label": "Hosting & DNS",
+        "kick": "03 · Hosting & DNS",
+        "title": "Launched on <em>solid ground.</em>",
+        "text": "Domain and DNS records, SSL, hosting setup and site migrations, and deployments on Vercel or AWS EC2—so every site goes live cleanly.",
+        "highlights": [
+          "Domain & DNS Records",
+          "SSL & Hosting Setup",
+          "Deployments & Migrations"
+        ]
+      }
     },
     {
-      "obj": "seo",
-      "label": "SEO & AI",
-      "kind": "features",
-      "kick": "04 · SEO, analytics & AI workflows",
-      "title": "Measured, findable, <em>and built faster.</em>",
-      "text": "Technical SEO, AEO/GEO and Core Web Vitals work, tracked with GA4, GTM and Search Console—with AI-assisted workflows (Claude Code, MCP, coding guardrails, automated code review) behind the build.",
-      "feats": [
-        "GA4 · GTM · Search Console",
-        "Schema & Core Web Vitals",
-        "Claude Code · MCP"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "seo",
+        "label": "SEO & AI",
+        "kick": "04 · SEO, analytics & AI workflows",
+        "title": "Measured, findable, <em>and built faster.</em>",
+        "text": "Technical SEO, AEO/GEO and Core Web Vitals work, tracked with GA4, GTM and Search Console—with AI-assisted workflows (Claude Code, MCP, coding guardrails, automated code review) behind the build.",
+        "feats": [
+          "GA4 · GTM · Search Console",
+          "Schema & Core Web Vitals",
+          "Claude Code · MCP"
+        ]
+      }
     },
     {
-      "obj": "rocket",
-      "label": "Start",
-      "kind": "cta",
-      "kick": "05 · How we start",
-      "title": "Need the right stack <em>for your project?</em>",
-      "text": "Tell me what you're building and what you already use—and I'll recommend the platform and tools that fit."
+      "discriminant": "cta",
+      "value": {
+        "obj": "rocket",
+        "label": "Start",
+        "kick": "05 · How we start",
+        "title": "Need the right stack <em>for your project?</em>",
+        "text": "Tell me what you're building and what you already use—and I'll recommend the platform and tools that fit."
+      }
     }
   ]
 }

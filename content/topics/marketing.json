@@ -9,68 +9,80 @@
   "subject": "HubSpot Website Inquiry",
   "sections": [
     {
-      "obj": "board",
-      "label": "Overview",
-      "kind": "intro",
-      "kick": "Marketing Websites",
-      "title": "HubSpot websites <em>connected to your CRM.</em>",
-      "text": "HubSpot CMS websites and modular campaign landing pages engineered to capture leads, sync with your CRM, and measure conversion performance.",
-      "highlights": [
-        "HubSpot CMS",
-        "CRM Connected",
-        "GA4 & GTM Tracking"
-      ]
+      "discriminant": "intro",
+      "value": {
+        "obj": "board",
+        "label": "Overview",
+        "kick": "Marketing Websites",
+        "title": "HubSpot websites <em>connected to your CRM.</em>",
+        "text": "HubSpot CMS websites and modular campaign landing pages engineered to capture leads, sync with your CRM, and measure conversion performance.",
+        "highlights": [
+          "HubSpot CMS",
+          "CRM Connected",
+          "GA4 & GTM Tracking"
+        ]
+      }
     },
     {
-      "obj": "browser",
-      "label": "Build",
-      "kind": "features",
-      "kick": "01 · How it's done",
-      "title": "Modular campaign pages <em>for fast launches.</em>",
-      "text": "Reusable HubSpot modules and templates let your marketing team assemble new campaign pages and update copy quickly while preserving brand consistency.",
-      "feats": [
-        "Reusable HubSpot Modules",
-        "Mobile-First Layouts",
-        "Fast Campaign Launches"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "browser",
+        "label": "Build",
+        "kick": "01 · How it's done",
+        "title": "Modular campaign pages <em>for fast launches.</em>",
+        "text": "Reusable HubSpot modules and templates let your marketing team assemble new campaign pages and update copy quickly while preserving brand consistency.",
+        "feats": [
+          "Reusable HubSpot Modules",
+          "Mobile-First Layouts",
+          "Fast Campaign Launches"
+        ]
+      }
     },
     {
-      "obj": "bars",
-      "label": "Process",
-      "kind": "image",
-      "kick": "02 · How development works",
-      "title": "Aligned with funnel and <em>attribution goals.</em>",
-      "text": "We map out required CRM properties, form flows, and GA4/GTM tracking events before building modules and verifying data capture in HubSpot.",
-      "caption": "Blueprint: HubSpot campaign landing page & CRM lead capture flow"
+      "discriminant": "image",
+      "value": {
+        "obj": "bars",
+        "label": "Process",
+        "kick": "02 · How development works",
+        "title": "Aligned with funnel and <em>attribution goals.</em>",
+        "text": "We map out required CRM properties, form flows, and GA4/GTM tracking events before building modules and verifying data capture in HubSpot.",
+        "caption": "Blueprint: HubSpot campaign landing page & CRM lead capture flow"
+      }
     },
     {
-      "obj": "funnel",
-      "label": "Lead capture",
-      "kind": "highlights",
-      "kick": "03 · Lead capture",
-      "title": "Clean lead routing and <em>conversion tracking.</em>",
-      "text": "Smart forms, CTAs, and event tracking pass submissions straight into HubSpot contact records and deal stages with clear source attribution.",
-      "highlights": [
-        "Direct CRM Sync",
-        "Conversion Tracking",
-        "Clean Lead Routing"
-      ]
+      "discriminant": "highlights",
+      "value": {
+        "obj": "funnel",
+        "label": "Lead capture",
+        "kick": "03 · Lead capture",
+        "title": "Clean lead routing and <em>conversion tracking.</em>",
+        "text": "Smart forms, CTAs, and event tracking pass submissions straight into HubSpot contact records and deal stages with clear source attribution.",
+        "highlights": [
+          "Direct CRM Sync",
+          "Conversion Tracking",
+          "Clean Lead Routing"
+        ]
+      }
     },
     {
-      "obj": "contacts",
-      "label": "Work",
-      "kind": "work",
-      "kick": "04 · Selected work",
-      "title": "Campaigns wired <em>into the CRM.</em>",
-      "text": "HubSpot themes, landing pages and lead tracking set up for marketing and sales teams. Click a card for details."
+      "discriminant": "work",
+      "value": {
+        "obj": "contacts",
+        "label": "Work",
+        "kick": "04 · Selected work",
+        "title": "Campaigns wired <em>into the CRM.</em>",
+        "text": "HubSpot themes, landing pages and lead tracking set up for marketing and sales teams. Click a card for details."
+      }
     },
     {
-      "obj": "envelope",
-      "label": "Start",
-      "kind": "cta",
-      "kick": "05 · How we start",
-      "title": "Let's plan your <em>HubSpot CMS build.</em>",
-      "text": "Share your HubSpot portal tier, current campaign or funnel goals, and the CRM workflows your marketing and sales teams rely on."
+      "discriminant": "cta",
+      "value": {
+        "obj": "envelope",
+        "label": "Start",
+        "kick": "05 · How we start",
+        "title": "Let's plan your <em>HubSpot CMS build.</em>",
+        "text": "Share your HubSpot portal tier, current campaign or funnel goals, and the CRM workflows your marketing and sales teams rely on."
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Admin plan: content management & control
 
-Agreed on 2026-12-16. **Status: Phase 0 done (2026-12-16) — next: Phase 1 (ask open decisions 1–2 first).** Update the status line and the checklist at the bottom as phases land.
+Agreed on 2026-12-16. **Status: Phase 1 built and working locally (2026-12-16). Next: GitHub mode setup (owner steps under "Phase 1 go-live"), then Phase 2.** Update the status line and the checklist at the bottom as phases land.
 
 ## Goal
 
@@ -69,7 +69,7 @@ All free tiers: GitHub, Vercel Hobby (Edge Config, functions), Upstash/Neon, Res
 ## Decisions made (2026-12-16)
 1. **Editors: multiple users; the owner is superadmin.**
    - Keystatic (Phase 1): editors sign in with GitHub and are added as repo collaborators. Phase 3 `/admin` gets roles: `superadmin` (owner: switches, limits, editor management) and `editor` (content only).
-   - "Only the superadmin publishes" = a GitHub branch rule on `main` (PR + owner approval). **The repo is private, and GitHub Free doesn't enforce branch rules on private repos** → still to choose: (a) make the repo public (free; secrets are never in the repo), (b) GitHub Pro, or (c) stay private and rely on the editor workflow.
+   - "Only the superadmin publishes" = a GitHub branch rule on `main` (PR + owner approval). **Chosen: option A, the repo is public** (2026-12-16; history scanned, no secrets). On public repos GitHub Free enforces branch rules.
 2. **Preview before publishing: yes.** Editors work on a branch in Keystatic → Vercel preview deployment → superadmin merges to `main`.
    - Vercel Hobby previews require the owner's Vercel login by default and Hobby can't add members → for editors to view previews: disable Vercel Authentication for previews (Settings → Deployment Protection; previews become public-but-unguessable) or share via preview share links.
 
@@ -78,14 +78,31 @@ All free tiers: GitHub, Vercel Hobby (Edge Config, functions), Upstash/Neon, Res
 - Keystatic needs its own route group + root layout (the site already has two root layouts: `(city)` and `(topic)`).
 - GitHub mode env vars (set by Keystatic's setup flow): `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
 
+### What was built (2026-12-16)
+- `keystatic.config.ts` — every JSON field defined (Keystatic drops unknown fields on save). Storage: `local` in dev, `github` (repo rH0bz/portfolio, branches `content/…`) in production or with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`.
+- `src/content/constants.ts` — option lists shared by zod and Keystatic (keeps zod out of the editor bundle).
+- `src/app/(keystatic)/keystatic/` — own root layout, noindex. `src/app/api/keystatic/[...params]/route.ts`.
+- `editor.ts`: in production the editor and its API are off (message / 404) until the three GitHub env vars exist — the build doesn't fail without them.
+- `load.ts` `fromEditor()`: `{discriminant, value}` → `{kind, ...}`, drops `""`/`null`. Keystatic saves `sample: false`, `images: []` and omits blank text — all valid.
+- `robots.txt` disallows `/keystatic` and `/api/`.
+- Verified: build passes; Keystatic's reader parses all 23 files; an edit + save in the editor round-trips and the page still renders; public page bundles contain no editor or zod code.
+
+### Phase 1 go-live (owner steps)
+1. Locally: `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` in `.env.local`, restart dev, open `/keystatic` → "Create GitHub App" (GitHub asks you to approve) → Keystatic writes the 4 env vars into `.env`. Move them to `.env.local` (never commit), remove the storage line.
+2. Vercel → Settings → Environment Variables: add the 4 vars (Production + Preview). In the GitHub App settings add the callback URL `https://robs-portfolio-three.vercel.app/api/keystatic/github/oauth/callback`.
+3. Install the GitHub App on the repo (only this repo).
+4. GitHub → Settings → Branches → rule for `main`: require a pull request + 1 approval (the owner); restrict who can push/merge.
+5. Vercel → Deployment Protection: turn off Vercel Authentication for previews (or use share links) so editors can see previews.
+6. Add editors as repo collaborators (Write).
+
 ## Open decisions (ask before the relevant phase)
-- Before Phase 1 goes live: repo visibility / GitHub Pro (see decision 1) and Vercel preview access (decision 2).
 - Phase 4: switch to a contact form, or keep mailto?
 - Phase 3: database — Upstash Redis (recommended) or Neon Postgres?
 
 ## Checklist
 - [x] Phase 0 — content in `content/**/*.json`, zod validation, server-side loading (2026-12-16)
-- [ ] Phase 1 — Keystatic at `/keystatic`
+- [x] Phase 1 — Keystatic at `/keystatic`, local mode (2026-12-16)
+- [ ] Phase 1 go-live — GitHub App + env vars + branch rule (owner steps above)
 - [ ] Phase 2 — project screenshots
 - [ ] Phase 3 — `/admin` switches, audit log, dashboard
 - [ ] Phase 4 — leads form

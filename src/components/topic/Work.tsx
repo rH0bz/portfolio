@@ -98,7 +98,7 @@ export function ProjectModal({ t, items, index, onClose, onGo }: {
               </button>
             ))}
           </div>
-          {!w.images && <p className="pm-note">Preview images are generated illustrations — real screenshots coming soon.</p>}
+          {!w.images?.length && <p className="pm-note">Preview images are generated illustrations — real screenshots coming soon.</p>}
         </div>
         <div className="pm-info">
           <span className="pm-tag"><i />{w.platform} · {t.name}</span>

@@ -9,68 +9,80 @@
   "subject": "Interactive Web Inquiry",
   "sections": [
     {
-      "obj": "molecule",
-      "label": "Overview",
-      "kind": "intro",
-      "kick": "Interactive Experiences",
-      "title": "Interactive web builds <em>people remember.</em>",
-      "text": "Component-driven front-ends and 3D browser experiences built with React, Next.js, TypeScript, and Three.js—like this portfolio you are exploring now.",
-      "highlights": [
-        "React & Next.js",
-        "Three.js 3D",
-        "Responsive UX"
-      ]
+      "discriminant": "intro",
+      "value": {
+        "obj": "molecule",
+        "label": "Overview",
+        "kick": "Interactive Experiences",
+        "title": "Interactive web builds <em>people remember.</em>",
+        "text": "Component-driven front-ends and 3D browser experiences built with React, Next.js, TypeScript, and Three.js—like this portfolio you are exploring now.",
+        "highlights": [
+          "React & Next.js",
+          "Three.js 3D",
+          "Responsive UX"
+        ]
+      }
     },
     {
-      "obj": "cubes",
-      "label": "Build",
-      "kind": "features",
-      "kick": "01 · How it's done",
-      "title": "Real-time 3D and <em>purposeful motion.</em>",
-      "text": "Modular React and TypeScript interfaces paired with Three.js scenes and smooth transitions—running directly in the browser without external downloads.",
-      "feats": [
-        "Browser-Based 3D Scenes",
-        "Purposeful Motion",
-        "Component Architecture"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "cubes",
+        "label": "Build",
+        "kick": "01 · How it's done",
+        "title": "Real-time 3D and <em>purposeful motion.</em>",
+        "text": "Modular React and TypeScript interfaces paired with Three.js scenes and smooth transitions—running directly in the browser without external downloads.",
+        "feats": [
+          "Browser-Based 3D Scenes",
+          "Purposeful Motion",
+          "Component Architecture"
+        ]
+      }
     },
     {
-      "obj": "bounce",
-      "label": "Process",
-      "kind": "image",
-      "kick": "02 · How development works",
-      "title": "Prototyped early for <em>feel and performance.</em>",
-      "text": "We map out the user journey and interaction states, prototype viewport performance early across desktop and mobile, and refine controls until everything feels natural.",
-      "caption": "Blueprint: Interactive 3D scene & viewport control layout"
+      "discriminant": "image",
+      "value": {
+        "obj": "bounce",
+        "label": "Process",
+        "kick": "02 · How development works",
+        "title": "Prototyped early for <em>feel and performance.</em>",
+        "text": "We map out the user journey and interaction states, prototype viewport performance early across desktop and mobile, and refine controls until everything feels natural.",
+        "caption": "Blueprint: Interactive 3D scene & viewport control layout"
+      }
     },
     {
-      "obj": "cursor",
-      "label": "Usability",
-      "kind": "highlights",
-      "kick": "03 · Usability",
-      "title": "Smooth performance <em>across devices.</em>",
-      "text": "Optimized 3D assets, progressive loading, keyboard and touch controls, and clear fallback states keep interactive pages responsive on any screen.",
-      "highlights": [
-        "Optimized Assets",
-        "Keyboard & Touch Ready",
-        "Cross-Device UX"
-      ]
+      "discriminant": "highlights",
+      "value": {
+        "obj": "cursor",
+        "label": "Usability",
+        "kick": "03 · Usability",
+        "title": "Smooth performance <em>across devices.</em>",
+        "text": "Optimized 3D assets, progressive loading, keyboard and touch controls, and clear fallback states keep interactive pages responsive on any screen.",
+        "highlights": [
+          "Optimized Assets",
+          "Keyboard & Touch Ready",
+          "Cross-Device UX"
+        ]
+      }
     },
     {
-      "obj": "browser",
-      "label": "Work",
-      "kind": "work",
-      "kick": "04 · Selected work",
-      "title": "Built for <em>the browser.</em>",
-      "text": "React and Three.js work, including the 3D portfolio you are exploring. Click a card for details."
+      "discriminant": "work",
+      "value": {
+        "obj": "browser",
+        "label": "Work",
+        "kick": "04 · Selected work",
+        "title": "Built for <em>the browser.</em>",
+        "text": "React and Three.js work, including the 3D portfolio you are exploring. Click a card for details."
+      }
     },
     {
-      "obj": "rocket",
-      "label": "Start",
-      "kind": "cta",
-      "kick": "05 · How we start",
-      "title": "Have an interactive <em>concept in mind?</em>",
-      "text": "Share your idea, visual references, and the key story or action you want visitors to experience—and we'll scope the build."
+      "discriminant": "cta",
+      "value": {
+        "obj": "rocket",
+        "label": "Start",
+        "kick": "05 · How we start",
+        "title": "Have an interactive <em>concept in mind?</em>",
+        "text": "Share your idea, visual references, and the key story or action you want visitors to experience—and we'll scope the build."
+      }
     }
   ]
 }

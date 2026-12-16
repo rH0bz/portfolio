@@ -9,68 +9,80 @@
   "subject": "WordPress Website Inquiry",
   "sections": [
     {
-      "obj": "browser",
-      "label": "Overview",
-      "kind": "intro",
-      "kick": "Business Websites",
-      "title": "Websites your team can <em>actually manage.</em>",
-      "text": "Custom WordPress websites designed around your brand—fast, structured for search, and easy for your team to update without relying on bloated page builders.",
-      "highlights": [
-        "Custom WordPress",
-        "Reusable Blocks",
-        "Technical SEO Ready"
-      ]
+      "discriminant": "intro",
+      "value": {
+        "obj": "browser",
+        "label": "Overview",
+        "kick": "Business Websites",
+        "title": "Websites your team can <em>actually manage.</em>",
+        "text": "Custom WordPress websites designed around your brand—fast, structured for search, and easy for your team to update without relying on bloated page builders.",
+        "highlights": [
+          "Custom WordPress",
+          "Reusable Blocks",
+          "Technical SEO Ready"
+        ]
+      }
     },
     {
-      "obj": "blocks",
-      "label": "Build",
-      "kind": "features",
-      "kick": "01 · How it's done",
-      "title": "Modular WordPress <em>architecture.</em>",
-      "text": "Custom themes and reusable blocks let your team publish and edit pages visually without breaking layouts or accumulating plugin bloat.",
-      "feats": [
-        "Custom Themes & Blocks",
-        "Lean Plugin Setup",
-        "Visual Content Editing"
-      ]
+      "discriminant": "features",
+      "value": {
+        "obj": "blocks",
+        "label": "Build",
+        "kick": "01 · How it's done",
+        "title": "Modular WordPress <em>architecture.</em>",
+        "text": "Custom themes and reusable blocks let your team publish and edit pages visually without breaking layouts or accumulating plugin bloat.",
+        "feats": [
+          "Custom Themes & Blocks",
+          "Lean Plugin Setup",
+          "Visual Content Editing"
+        ]
+      }
     },
     {
-      "obj": "kanban",
-      "label": "Process",
-      "kind": "image",
-      "kick": "02 · How development works",
-      "title": "Structured from content map <em>to staging.</em>",
-      "text": "We map out your page types and editorial workflows first, build clean templates in staging, verify responsiveness, and hand over a clear editing guide.",
-      "caption": "Blueprint: Custom WordPress page template & structured content layout"
+      "discriminant": "image",
+      "value": {
+        "obj": "kanban",
+        "label": "Process",
+        "kick": "02 · How development works",
+        "title": "Structured from content map <em>to staging.</em>",
+        "text": "We map out your page types and editorial workflows first, build clean templates in staging, verify responsiveness, and hand over a clear editing guide.",
+        "caption": "Blueprint: Custom WordPress page template & structured content layout"
+      }
     },
     {
-      "obj": "seo",
-      "label": "Speed & SEO",
-      "kind": "highlights",
-      "kick": "03 · Speed & SEO",
-      "title": "Built for search and <em>Core Web Vitals.</em>",
-      "text": "Semantic HTML, schema structured data, image optimization, caching, and security hardening come built into every build.",
-      "highlights": [
-        "Core Web Vitals",
-        "Schema & Metadata",
-        "Security Hardening"
-      ]
+      "discriminant": "highlights",
+      "value": {
+        "obj": "seo",
+        "label": "Speed & SEO",
+        "kick": "03 · Speed & SEO",
+        "title": "Built for search and <em>Core Web Vitals.</em>",
+        "text": "Semantic HTML, schema structured data, image optimization, caching, and security hardening come built into every build.",
+        "highlights": [
+          "Core Web Vitals",
+          "Schema & Metadata",
+          "Security Hardening"
+        ]
+      }
     },
     {
-      "obj": "board",
-      "label": "Work",
-      "kind": "work",
-      "kick": "04 · Selected work",
-      "title": "Websites built to be <em>edited, found and fast.</em>",
-      "text": "WordPress builds across custom themes, block libraries, speed and SEO work, and clean launches. Click a card for details."
+      "discriminant": "work",
+      "value": {
+        "obj": "board",
+        "label": "Work",
+        "kick": "04 · Selected work",
+        "title": "Websites built to be <em>edited, found and fast.</em>",
+        "text": "WordPress builds across custom themes, block libraries, speed and SEO work, and clean launches. Click a card for details."
+      }
     },
     {
-      "obj": "rocket",
-      "label": "Launch",
-      "kind": "cta",
-      "kick": "05 · Launch & how we start",
-      "title": "From DNS setup <em>to go-live.</em>",
-      "text": "Domain and DNS records, SSL, hosting setup and migration are handled as part of every launch. Share your current website or design files, key page types, and what your team wants to edit day to day—and we'll map out the scope."
+      "discriminant": "cta",
+      "value": {
+        "obj": "rocket",
+        "label": "Launch",
+        "kick": "05 · Launch & how we start",
+        "title": "From DNS setup <em>to go-live.</em>",
+        "text": "Domain and DNS records, SSL, hosting setup and migration are handled as part of every launch. Share your current website or design files, key page types, and what your team wants to edit day to day—and we'll map out the scope."
+      }
     }
   ]
 }
