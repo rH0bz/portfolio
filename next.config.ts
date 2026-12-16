@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // this folder is the project root (ignore lockfiles in parent folders)
   turbopack: { root: process.cwd() },
+  // dev only: Keystatic's GitHub mode sends you to 127.0.0.1 (GitHub's sign-in callback needs it)
+  allowedDevOrigins: ['127.0.0.1'],
   // the old "Cloud & Hosting" topic became the Toolkit page
   async redirects() {
     return [{ source: '/cloud', destination: '/toolkit', permanent: true }];
