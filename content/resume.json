@@ -1,0 +1,48 @@
+{
+  "name": "Robin B. Berido Jr.",
+  "sub": "Full Stack & Shopify Developer · Project Lead · Shore360 Agency",
+  "about": "Full Stack Developer and Project Lead with 6+ years of experience building custom Shopify stores, WordPress and HubSpot CMS websites, and Laravel/React web applications—paired with technical SEO, AEO/GEO, Core Web Vitals optimization, and AI-assisted development workflows.",
+  "capabilities": [
+    {
+      "area": "Shopify & E-Commerce",
+      "items": "Custom & advanced themes, Liquid, Online Store 2.0, Metafields, AJAX Cart API, custom apps, Admin & Storefront APIs (REST/GraphQL), webhooks, third-party integrations"
+    },
+    {
+      "area": "Web, CMS & Full Stack",
+      "items": "WordPress, HubSpot CMS, Laravel, Lumen, PHP, Node.js, React, Next.js, Angular, TypeScript, MySQL, REST APIs, Three.js"
+    },
+    {
+      "area": "Hosting, DNS & Launch",
+      "items": "Domain and DNS records, SSL, hosting setup and site migrations, deployments (Vercel, AWS EC2)"
+    },
+    {
+      "area": "SEO, AEO, GEO & Analytics",
+      "items": "Technical SEO audits (crawlability, indexation, schema, canonicals, redirects, sitemaps), AEO/GEO visibility, Core Web Vitals (up to 30–40% speed gains), GA4, GTM, Search Console, A/B testing, heatmaps"
+    },
+    {
+      "area": "Leadership & AI Workflows",
+      "items": "Led 20+ client projects from requirements to launch, mentored 3–5 developers, and introduced AI-assisted workflows (Claude Code, MCP, AI-built SOPs, coding guardrails, automated code review)"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Full Stack Developer & Project Lead",
+      "company": "Shore360 Agency",
+      "period": "Jan 2024 – Present"
+    },
+    {
+      "role": "Web Developer / Full Stack Developer",
+      "company": "Clark Outsourcing",
+      "period": "Oct 2022 – Jan 2024"
+    },
+    {
+      "role": "Senior Web Developer",
+      "company": "Linkage Web Development",
+      "period": "Jan 2020 – Oct 2022"
+    }
+  ],
+  "education": [
+    "BS in Information Systems · City College of Angeles (2015 – 2019)",
+    "Certification: Angular Full Application Development (Apr 2023)"
+  ]
+}

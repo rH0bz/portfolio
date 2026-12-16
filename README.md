@@ -19,6 +19,10 @@ Requires Node 20+.
 ## Structure
 
 ```
+content/                                  ← ALL editable copy (JSON) — see "Editing content"
+├── site.json, home.json, resume.json
+├── topics/<slug>.json                    ← one file per topic page (file name = URL)
+└── projects/<slug>.json                  ← one file per project card
 src/
 ├── app/
 │   ├── (city)/layout.tsx, page.tsx       ← "/"        main page (clay theme, city.css)
@@ -26,8 +30,9 @@ src/
 │   ├── (topic)/[slug]/page.tsx           ← "/websites", "/toolkit", … (one static page per topic)
 │   ├── sitemap.ts, robots.ts, icon.svg
 ├── content/
-│   ├── city.ts        ← hero, project cards, outro, résumé text
-│   └── topics.ts      ← all six topic pages (sections, highlights, features…)
+│   ├── schema.ts      ← zod schemas + types for everything in /content
+│   ├── load.ts        ← server-only: reads + validates /content (invalid content fails the build)
+│   └── helpers.ts     ← pure helpers shared by server and client
 ├── components/
 │   ├── city/          ← CityExperience (HTML UI), CityScene (canvas), models (6 buildings),
 │   │                    Building, Pipes, Robot, Director (scroll timeline, camera, free play, transitions)
@@ -47,8 +52,14 @@ The two route groups have **separate root layouts**, so the clay and blueprint s
 
 ## Editing content
 
-- **City text and cards:** `src/content/city.ts`. The buildings themselves are in `src/components/city/models.tsx`.
-- **Topic pages:** `src/content/topics.ts`. Adding an entry creates the route, sitemap entry and links. `obj` picks one of the 26 models in `src/components/topic/models.tsx`.
+All copy lives in **`/content` as JSON**, validated at build time by `src/content/schema.ts` — a typo or missing field fails the build with the file name and the exact problem, so a broken edit never reaches the live site.
+
+- **Site & SEO** (name, title, description, email, LinkedIn, structured data): `content/site.json`
+- **Main page** (hero, the six cards, outro, robot lines): `content/home.json` — each card names its `building`; the 3D buildings themselves are in `src/components/city/models.tsx`.
+- **Résumé:** `content/resume.json`
+- **Topic pages:** `content/topics/<slug>.json` — the file name is the URL. `back` = its building, `order` = sort order, `obj` picks one of the 26 models in `src/components/topic/models.tsx`. A new file creates the route, sitemap entry and links.
+- **Projects:** `content/projects/<slug>.json` — `topic` = the topic page it appears on, `order` = position; `sample: true` labels placeholder data.
+- A CMS (Keystatic) on top of these files is planned — see `docs/09-admin-plan.md`.
 - **Images:** add a `public/` folder and reference files as `/img/name.png`.
 
 ## Site URL (canonical, Open Graph, sitemap)

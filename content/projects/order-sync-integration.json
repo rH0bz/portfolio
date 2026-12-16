@@ -1,0 +1,20 @@
+{
+  "topic": "stores",
+  "order": 3,
+  "title": "Order Sync Integration",
+  "platform": "Shopify",
+  "type": "Custom app",
+  "art": "api",
+  "sample": true,
+  "summary": "Custom app syncing orders and customers with a third-party system via webhooks.",
+  "skills": [
+    "Admin API",
+    "Webhooks",
+    "GraphQL"
+  ],
+  "stack": [
+    "Shopify",
+    "Node.js",
+    "GraphQL"
+  ]
+}

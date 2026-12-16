@@ -1,0 +1,25 @@
+{
+  "topic": "interactive",
+  "order": 1,
+  "title": "3D Portfolio City",
+  "platform": "Three.js",
+  "type": "Interactive",
+  "year": "2026",
+  "art": "cubes",
+  "dark": true,
+  "client": "Personal project",
+  "live": "/",
+  "summary": "Scroll-driven 3D portfolio — the site you are on right now.",
+  "description": "A scroll-driven city where each service builds from blueprint lines into a clay model, with free-fly mode, blueprint topic pages and generated project art. Built with Next.js and React Three Fiber.",
+  "skills": [
+    "React Three Fiber",
+    "three.js",
+    "Animation"
+  ],
+  "stack": [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "three.js"
+  ]
+}

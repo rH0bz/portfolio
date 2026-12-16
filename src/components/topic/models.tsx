@@ -8,7 +8,7 @@ import { memo, type ComponentType } from 'react';
 import { AnimGroup, Molecule, Part, type Anim } from '@/three/kit';
 import { Cone, Cyl, RB, Sph, Tor, arcGeo, gearGeo, shapeGeo } from '@/lib/geometry';
 import { clamp, lerp, smoother } from '@/lib/math';
-import type { ModelKey } from '@/content/topics';
+import type { ModelKey } from '@/content/schema';
 
 export const W = 0xf7f9fc, P = 0xdde8f2, M = 0xb6c8da, NV = 0x1f3347, Y = 0xffc83d, BLUE = 0x2f6bff;
 const HP = Math.PI / 2;

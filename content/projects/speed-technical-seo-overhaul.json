@@ -1,0 +1,21 @@
+{
+  "topic": "websites",
+  "order": 3,
+  "title": "Speed & Technical SEO Overhaul",
+  "platform": "WordPress",
+  "type": "Optimization",
+  "art": "dashboard",
+  "sample": true,
+  "summary": "Core Web Vitals, caching and crawl fixes for an existing business site.",
+  "description": "Audit and clean-up of an existing site: image and asset optimization, caching, plugin trimming, canonical and redirect fixes, sitemap and structured data.",
+  "skills": [
+    "Core Web Vitals",
+    "Technical SEO",
+    "Caching"
+  ],
+  "stack": [
+    "WordPress",
+    "GA4",
+    "Search Console"
+  ]
+}

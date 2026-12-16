@@ -11,7 +11,7 @@ import { Cyl, circlePts } from '@/lib/geometry';
 import { MODELS } from '@/components/topic/models';
 import { cityEdges } from './Building';
 import { COL } from './models';
-import { SATS, type SatDef } from './satData';
+import type { SatDef } from './satData';
 import type { CityStore, SatRT } from './store';
 
 const PAD_R = 1.75;
@@ -38,7 +38,7 @@ export function Satellites({ store }: { store: CityStore }) {
   }, []);
   return (
     <>
-      {SATS.map((d) => (
+      {store.satDefs.map((d) => (
         <Satellite key={d.idx} d={d} store={store} shared={shared} />
       ))}
     </>

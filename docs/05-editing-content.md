@@ -1,5 +1,19 @@
 # 05 · Editing content
 
+## Where content lives now (Next.js site)
+
+Everything below section A describes the original no-build prototype. In the current site **all copy is JSON in `/content`**, validated at build time (`src/content/schema.ts`):
+
+| File | What |
+|---|---|
+| `content/site.json` | Site name, title, description, email, LinkedIn, person data for Google |
+| `content/home.json` | Hero, the six building cards (`building` = which building), outro, robot speech |
+| `content/resume.json` | Résumé popup |
+| `content/topics/<slug>.json` | One topic page each (file name = URL); `back` = its building, `order` = sort order |
+| `content/projects/<slug>.json` | One project card each; `topic` = page it appears on, `order` = position |
+
+Invalid content (missing field, bad colour, unknown topic…) **fails the build** with the file name and the problem. Planned admin UI: `docs/09-admin-plan.md`.
+
 > The copy was updated from the résumé in Dec 2026. Testimonials and numeric stats were removed on purpose: only add them back with real, verifiable figures and attributed quotes. The section-02 images are still blueprint illustrations, not real screenshots.
 
 ## A. Main page (`site/index.html`)
@@ -58,14 +72,14 @@ Every section needs `obj`, `label`, `kind`, `kick`, `title` and `text`. Wrap a w
 | `features` | `feats=[title ×3]` | 3 numbered feature boxes |
 | `image` | `caption` | Line-art mock screenshot + caption |
 | `highlights` | `highlights=[text ×3]` | 3 highlight boxes |
-| `work` | none (cards come from `src/content/projects.ts` → `WORK[slug]`) | Row of project cards; clicking one opens the project popup |
+| `work` | none (cards are the files in `content/projects/` whose `topic` is this page) | Row of project cards; clicking one opens the project popup |
 | `cta` | none | Buttons + links to the other 5 topics |
 
 Callouts are filled in automatically (highlights for `intro`/`highlights`, feature titles for `features`). For `image` and `cta` they come from `NOTES` in `topic.js`.
 
-### Project cards (`src/content/projects.ts`)
+### Project cards (`content/projects/*.json`)
 
-Each topic's `work` section shows the projects listed under its slug in `WORK`. Fields: `title`, `platform`, `type`, `summary`, `skills`, `stack`, `art` (generated preview style), and optionally `year`, `client`, `description`, `live`, `caseStudy`, `images` (real screenshots: home, inner page, mobile). Entries with `sample: true` are labelled as sample data on the site — replace them with real projects, then remove the flag.
+Each topic's `work` section shows the project files whose `topic` is that page's slug, sorted by `order`. Fields: `title`, `platform`, `type`, `summary`, `skills`, `stack`, `art` (generated preview style), and optionally `year`, `client`, `description`, `live`, `caseStudy`, `images` (real screenshots: home, inner page, mobile). Entries with `sample: true` are labelled as sample data on the site — replace them with real projects, then remove the flag.
 
 ### Use a real screenshot instead of the mock
 

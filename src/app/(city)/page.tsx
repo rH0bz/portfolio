@@ -1,20 +1,32 @@
-import { CityExperience } from '@/components/city/CityExperience';
+import { CityExperience, type CityContent } from '@/components/city/CityExperience';
+import { getContent } from '@/content/load';
 import { SITE_URL } from '@/lib/site';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Robin Berido Jr.',
-  jobTitle: 'Full Stack Developer & Project Lead',
-  url: `${SITE_URL}/`,
-  knowsAbout: ['WordPress', 'Laravel', 'React', 'Next.js', 'Three.js', 'Shopify', 'HubSpot', 'AWS'],
-};
-
 export default function HomePage() {
+  const { site, home, resume, topics } = getContent();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.person.name,
+    jobTitle: site.person.jobTitle,
+    url: `${SITE_URL}/`,
+    email: `mailto:${site.email}`,
+    sameAs: [site.linkedin],
+    knowsAbout: site.person.knowsAbout,
+  };
+  // only what the client needs (topics → satellites around each building)
+  const content: CityContent = {
+    hero: home.hero,
+    outro: home.outro,
+    robot: home.robot,
+    cards: home.cards,
+    resume,
+    topics: topics.map((t) => ({ slug: t.slug, back: t.back, accent: t.accent, sections: t.sections.map((s) => ({ obj: s.obj, label: s.label })) })),
+  };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <CityExperience />
+      <CityExperience content={content} />
     </>
   );
 }

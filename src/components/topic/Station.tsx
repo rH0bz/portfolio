@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { KitProvider, Part, type Kit } from '@/three/kit';
 import { RB, circlePts, lineGeo } from '@/lib/geometry';
 import { pad2 } from '@/lib/math';
-import type { ModelKey } from '@/content/topics';
+import type { ModelKey } from '@/content/schema';
 import { Loop, Seg, lineMats } from './lines';
 import { MODELS, NV, W, Y } from './models';
 import { INK, SP, type Callout, type StationRT, type TopicStore } from './store';

@@ -1,0 +1,20 @@
+{
+  "topic": "marketing",
+  "order": 2,
+  "title": "Campaign Landing Pages",
+  "platform": "HubSpot",
+  "type": "Campaign",
+  "art": "landing",
+  "sample": true,
+  "summary": "Reusable campaign module set with smart content and registration forms.",
+  "skills": [
+    "Landing pages",
+    "Smart content",
+    "Forms"
+  ],
+  "stack": [
+    "HubSpot CMS",
+    "HubL",
+    "CSS"
+  ]
+}

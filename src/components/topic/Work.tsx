@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { WorkItem } from '@/content/projects';
-import type { Topic } from '@/content/topics';
+import type { Topic, WorkItem } from '@/content/schema';
 import { projectArt, type ArtView } from './projectArt';
 
 const VIEWS: [ArtView, string][] = [['home', 'Home'], ['inner', 'Inner page'], ['mobile', 'Mobile']];

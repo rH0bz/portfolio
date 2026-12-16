@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Project } from './models';
+import type { SatDef } from './satData';
 import type { Bits } from '@/three/bits';
 
 /** Live data for one building, registered by <Building> once it has measured itself. */
@@ -85,6 +86,11 @@ export interface CityUI {
 }
 
 export interface CityStore {
+  /** content (from content/*.json via props): satellite definitions, building names, robot lines */
+  satDefs: SatDef[];
+  names: string[];
+  says: string[];
+  fly: string;
   clock: { time: number; dt: number };
   buildings: (BuildingRT | undefined)[];
   sats: (SatRT | undefined)[];
@@ -128,9 +134,10 @@ export interface CityStore {
   };
 }
 
-export function createCityStore(): CityStore {
+export function createCityStore(init: Pick<CityStore, 'satDefs' | 'names' | 'says' | 'fly'>): CityStore {
   const noop = () => {};
   return {
+    ...init,
     clock: { time: 0, dt: 0 },
     buildings: [],
     sats: [],

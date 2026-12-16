@@ -1,0 +1,21 @@
+{
+  "topic": "websites",
+  "order": 1,
+  "title": "Corporate Website Rebuild",
+  "platform": "WordPress",
+  "type": "Custom theme",
+  "art": "site",
+  "sample": true,
+  "summary": "Custom WordPress theme with reusable blocks the marketing team edits without a developer.",
+  "description": "A custom theme and block library built around the brand, replacing a heavy page builder. Editors assemble pages from pre-designed blocks; templates, menus and redirects were mapped before launch.",
+  "skills": [
+    "Custom themes",
+    "Block editor",
+    "Content modelling"
+  ],
+  "stack": [
+    "WordPress",
+    "PHP",
+    "JavaScript"
+  ]
+}

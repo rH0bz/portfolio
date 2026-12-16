@@ -1,0 +1,92 @@
+{
+  "hero": {
+    "kick": "Hi, I'm Robs — Full Stack & Shopify Developer · Project Lead",
+    "titleA": "From blueprint to ",
+    "titleB": "launch.",
+    "text": "I design and build custom Shopify stores, WordPress and HubSpot websites, Laravel web apps, and SEO-ready digital experiences. Scroll to watch each area come to life."
+  },
+  "cards": [
+    {
+      "building": "wp",
+      "title": "Business Websites",
+      "text": "Custom WordPress themes and reusable blocks your team can edit easily—built with clean technical SEO, fast page performance, and a clean hosting and DNS launch.",
+      "tags": [
+        "WordPress",
+        "Custom Themes",
+        "Technical SEO",
+        "Hosting & DNS"
+      ]
+    },
+    {
+      "building": "toolkit",
+      "title": "Toolkit",
+      "text": "The platforms, frameworks and tools behind every build—from Shopify, WordPress and HubSpot to Laravel, React and the hosting and DNS setup that takes a site live.",
+      "tags": [
+        "Shopify",
+        "Laravel",
+        "React",
+        "Hosting & DNS"
+      ]
+    },
+    {
+      "building": "laravel",
+      "title": "Custom Web Apps",
+      "text": "Tailor-made web applications and REST APIs built with Laravel and PHP—including applicant tracking systems, analytics dashboards, and workflow automation.",
+      "tags": [
+        "Laravel",
+        "PHP",
+        "REST APIs",
+        "Automation"
+      ]
+    },
+    {
+      "building": "hubspot",
+      "title": "Marketing Websites",
+      "text": "HubSpot CMS websites and modular campaign landing pages connected to your CRM, forms, and GA4/GTM tracking to capture and qualify leads.",
+      "tags": [
+        "HubSpot CMS",
+        "CRM",
+        "Landing Pages",
+        "GA4 & GTM"
+      ]
+    },
+    {
+      "building": "shopify",
+      "title": "Online Stores",
+      "text": "Custom and advanced Shopify builds—Liquid themes, Online Store 2.0 sections, Metafields, AJAX Cart flows, and Admin/Storefront API integrations.",
+      "tags": [
+        "Shopify",
+        "Liquid",
+        "Online Store 2.0",
+        "APIs & Webhooks"
+      ]
+    },
+    {
+      "building": "react",
+      "title": "Interactive Experiences",
+      "text": "Interactive browser experiences and front-end builds powered by React, Next.js, TypeScript, and Three.js—combining smooth motion with responsive UX.",
+      "tags": [
+        "React",
+        "Next.js",
+        "Three.js",
+        "UX & Motion"
+      ]
+    }
+  ],
+  "outro": {
+    "kick": "✓ All areas explored",
+    "title": "Your project could be next.",
+    "text": "Have a store to scale, a website to rebuild, or a custom system to automate? Let's turn your blueprint into something real."
+  },
+  "robot": {
+    "says": [
+      "Hi there! 👋",
+      "Beep boop!",
+      "Let's build something!",
+      "Keep scrolling!",
+      "Need a website?",
+      "Wheee!"
+    ],
+    "fly": "Let's fly! ✈️"
+  }
+}

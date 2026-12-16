@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { WORK } from '@/content/projects';
-import { calloutsFor, sectionFromHash, workCallouts, type Topic } from '@/content/topics';
+import { calloutsFor, sectionFromHash, workCallouts, type TopicLink } from '@/content/helpers';
+import type { Topic, WorkItem } from '@/content/schema';
 import { pad2 } from '@/lib/math';
 import { mailto } from '@/lib/site';
 import { setFlag, takeFlag } from '@/lib/nav';
@@ -22,7 +22,7 @@ const LOAD_STEPS = ['Drawing the blueprints…', 'Measuring twice…', 'Ready'];
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const hex = (c: string) => new THREE.Color(c).getHex();
 
-const TopicCanvas = memo(function TopicCanvas({ topic, store }: { topic: Topic; store: TopicStore }) {
+const TopicCanvas = memo(function TopicCanvas({ topic, work, store }: { topic: Topic; work: WorkItem[]; store: TopicStore }) {
   const accent = hex(topic.accent);
   const hi = hex(topic.hi);
   return (
@@ -36,7 +36,7 @@ const TopicCanvas = memo(function TopicCanvas({ topic, store }: { topic: Topic; 
       <color attach="background" args={[PAPER]} />
       <fog attach="fog" args={[PAPER, 50, 135]} />
       {topic.sections.map((s, i) => (
-        <Station key={i} i={i} obj={s.obj} notes={(s.kind === 'work' ? workCallouts(topic) : calloutsFor(s) ?? NOTES[s.obj]).slice(0, 3)} accent={accent} hi={hi} store={store} />
+        <Station key={i} i={i} obj={s.obj} notes={(s.kind === 'work' ? workCallouts(work) : calloutsFor(s) ?? NOTES[s.obj]).slice(0, 3)} accent={accent} hi={hi} store={store} />
       ))}
       <Street n={topic.sections.length} hi={hi} store={store} />
       <SparksMesh store={store} />
@@ -45,14 +45,13 @@ const TopicCanvas = memo(function TopicCanvas({ topic, store }: { topic: Topic; 
   );
 });
 
-export function TopicExperience({ topic }: { topic: Topic }) {
+export function TopicExperience({ topic, others, work }: { topic: Topic; others: TopicLink[]; work: WorkItem[] }) {
   const N = topic.sections.length;
   const [store] = useState(() => createTopicStore(N));
   const [ui, setUIState] = useState<TopicUI>({ k: 0, show: false, done: topic.sections.map(() => false) });
   const [loader, setLoader] = useState({ step: 0, hide: false, quick: false, text: '' });
   const [fontReady, setFontReady] = useState(false);
   const [openWork, setOpenWork] = useState<number | null>(null);
-  const work = WORK[topic.slug] ?? [];
   const closeWork = useCallback(() => setOpenWork(null), []);
   store.setUI = useCallback((patch: Partial<TopicUI>) => setUIState((s) => ({ ...s, ...patch })), []);
 
@@ -108,7 +107,7 @@ export function TopicExperience({ topic }: { topic: Topic }) {
 
   return (
     <div style={vars} className={topic.sections[k].kind === 'work' && ui.show ? 'on-work' : undefined}>
-      <div id="app" aria-hidden="true">{fontReady && <TopicCanvas topic={topic} store={store} />}</div>
+      <div id="app" aria-hidden="true">{fontReady && <TopicCanvas topic={topic} work={work} store={store} />}</div>
       <div className="fade" />
       <main>
         {topic.sections.map((_, i) => <div key={i} style={{ height: '170vh' }} />)}
@@ -125,7 +124,7 @@ export function TopicExperience({ topic }: { topic: Topic }) {
       </header>
 
       {topic.sections.map((s, i) => (
-        <Panel key={i} t={topic} s={s} show={i === k && ui.show} goTo={goTo} nav={nav} />
+        <Panel key={i} t={topic} s={s} others={others} show={i === k && ui.show} goTo={goTo} nav={nav} />
       ))}
       {work.length > 0 && (
         <WorkTray t={topic} items={work} show={topic.sections[k].kind === 'work' && ui.show} onOpen={setOpenWork} />

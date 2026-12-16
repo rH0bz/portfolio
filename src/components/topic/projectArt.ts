@@ -1,4 +1,4 @@
-import type { ArtKind } from '@/content/projects';
+import type { ArtKind } from '@/content/schema';
 
 /* Generated preview illustrations for project cards and the project popup (SVG strings).
    Flat UI mock-ups tinted with the topic's accent colour; replace with real screenshots via WorkItem.images. */

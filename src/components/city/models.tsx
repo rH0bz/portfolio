@@ -5,6 +5,7 @@
 
 import { memo, type ComponentType } from 'react';
 import { AnimGroup, Molecule, Part } from '@/three/kit';
+import type { BuildingId } from '@/content/schema';
 import { Cyl, RB, Sph, Tor, cRingGeo, gearGeo } from '@/lib/geometry';
 
 export const COL = {
@@ -152,8 +153,7 @@ const ReactModel = memo(function ReactModel() {
 });
 
 export interface Project {
-  id: string;
-  name: string;
+  id: BuildingId;
   /** ground position [x, z] */
   pos: [number, number];
   accent: number;
@@ -165,16 +165,16 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  { id: 'wp', name: 'Business Websites', pos: [-12, -10], accent: COL.blue, Model: WpModel,
+  { id: 'wp', pos: [-12, -10], accent: COL.blue, Model: WpModel,
     sats: [[-7.5, 3.5], [-7.5, -2.5], [-3, -6.5], [3, -6.5]] },
-  { id: 'toolkit', name: 'Toolkit', pos: [-1, -17], accent: 0x14b8a6, Model: ToolkitModel,
+  { id: 'toolkit', pos: [-1, -17], accent: 0x14b8a6, Model: ToolkitModel,
     sats: [[-6, -6], [-1.5, -7.2], [3, -7.2], [7.5, -6]] },
-  { id: 'laravel', name: 'Custom Web Apps', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel,
+  { id: 'laravel', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel,
     sats: [[6.5, 3], [6.5, -3], [2.5, -7], [-3.5, -7]] },
-  { id: 'hubspot', name: 'Marketing Websites', pos: [11, 11], accent: 0xff7a45, Model: HubspotModel,
+  { id: 'hubspot', pos: [11, 11], accent: 0xff7a45, Model: HubspotModel,
     sats: [[7, -3], [7, 3], [3.5, 6.5], [-2.5, 6.5]] },
-  { id: 'shopify', name: 'Online Stores', pos: [-11, 11], accent: 0x2fbf71, Model: ShopifyModel,
+  { id: 'shopify', pos: [-11, 11], accent: 0x2fbf71, Model: ShopifyModel,
     sats: [[-7.5, -3], [-7.5, 3], [-3.5, 6.5], [2.5, 6.5]] },
-  { id: 'react', name: 'Interactive Experiences', pos: [0, 0], hero: 0, accent: COL.blue, Model: ReactModel,
+  { id: 'react', pos: [0, 0], hero: 0, accent: COL.blue, Model: ReactModel,
     sats: [[5.5, -6.5], [8, 0], [0, 8.5], [-8, 0]] },
 ];

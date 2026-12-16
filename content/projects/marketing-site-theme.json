@@ -1,0 +1,20 @@
+{
+  "topic": "marketing",
+  "order": 1,
+  "title": "Marketing Site Theme",
+  "platform": "HubSpot",
+  "type": "CMS theme",
+  "art": "site",
+  "sample": true,
+  "summary": "Drag-and-drop HubSpot theme with custom modules and brand-locked design.",
+  "skills": [
+    "HubSpot modules",
+    "Theme fields",
+    "Brand system"
+  ],
+  "stack": [
+    "HubSpot CMS",
+    "HubL",
+    "JavaScript"
+  ]
+}

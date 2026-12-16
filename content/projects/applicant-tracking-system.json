@@ -1,0 +1,21 @@
+{
+  "topic": "web-apps",
+  "order": 1,
+  "title": "Applicant Tracking System",
+  "platform": "Laravel",
+  "type": "Web app",
+  "art": "kanban",
+  "sample": true,
+  "summary": "Form builder and recruitment pipeline that replaced a shared hiring spreadsheet.",
+  "description": "Applicants move through pipeline stages with role-based access for recruiters and managers. Includes a form builder for job applications and a full record history.",
+  "skills": [
+    "Business logic",
+    "Role-based access",
+    "Data modelling"
+  ],
+  "stack": [
+    "Laravel",
+    "PHP",
+    "MySQL"
+  ]
+}

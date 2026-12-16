@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
 import { SiteAudit } from '@/components/audit/SiteAudit';
-import { CARDS, HERO, OUTRO, RESUME } from '@/content/city';
+import type { SatTopic } from '@/content/helpers';
+import type { Card, Home, Resume } from '@/content/schema';
 import { pad2 } from '@/lib/math';
 import { takeFlag } from '@/lib/nav';
 import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
 import { CityCanvas } from './CityScene';
 import { PROJECTS } from './models';
-import { SATS } from './satData';
+import { buildSats } from './satData';
 import { createCityStore, type CityStore, type CityUI } from './store';
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Laying the foundations…', 'Waking up the robot…', 'Ready'];
@@ -17,8 +18,27 @@ const SECTION_H = '360vh';
 // useLayoutEffect on the client, nothing on the server
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export function CityExperience() {
-  const [store] = useState(createCityStore);
+/** Everything the city shows that comes from /content (loaded on the server by the page). */
+export interface CityContent {
+  hero: Home['hero'];
+  outro: Home['outro'];
+  robot: Home['robot'];
+  cards: Card[];
+  resume: Resume;
+  topics: SatTopic[];
+}
+
+export function CityExperience({ content }: { content: CityContent }) {
+  const { hero: HERO, outro: OUTRO, resume: RESUME } = content;
+  // cards in building order (card i ↔ building i)
+  const [CARDS] = useState(() => PROJECTS.map((p) => content.cards.find((c) => c.building === p.id)!));
+  const [store] = useState(() => createCityStore({
+    satDefs: buildSats(content.topics),
+    names: CARDS.map((c) => c.title),
+    says: content.robot.says,
+    fly: content.robot.fly,
+  }));
+  const SATS = store.satDefs;
   const [ui, setUIState] = useState<CityUI>({
     active: -1, card: -1, done: PROJECTS.map(() => false), pct: 0, outro: false, free: false,
     bubble: 'Hi there!', bubbleOn: false, hint: 'Drag to look around · tap the robot', hintOn: false,
@@ -63,7 +83,7 @@ export function CityExperience() {
         <div className="labels" ref={(el) => { store.dom.labelsWrap = el; }}>
           {PROJECTS.map((p, i) => (
             <div key={p.id} className="label" style={{ position: 'absolute', left: 0, top: 0 }} ref={(el) => { store.dom.labels[i] = el; }}>
-              {p.name}
+              {CARDS[i].title}
               <small>Blueprint</small>
             </div>
           ))}
@@ -113,10 +133,10 @@ export function CityExperience() {
 
       <nav className="ui dots" aria-label="Projects" ref={(el) => { store.dom.dots = el; }}>
         {PROJECTS.map((p, i) => (
-          <button key={p.id} aria-label={p.name} onClick={() => store.api.goTo(i)}
+          <button key={p.id} aria-label={CARDS[i].title} onClick={() => store.api.goTo(i)}
             className={[i === ui.active && 'active', ui.done[i] && 'done'].filter(Boolean).join(' ')}>
             <i />
-            <span>{p.name}</span>
+            <span>{CARDS[i].title}</span>
           </button>
         ))}
       </nav>

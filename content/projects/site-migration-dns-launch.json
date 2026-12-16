@@ -1,0 +1,20 @@
+{
+  "topic": "websites",
+  "order": 4,
+  "title": "Site Migration & DNS Launch",
+  "platform": "WordPress",
+  "type": "Launch",
+  "art": "api",
+  "sample": true,
+  "summary": "Hosting move with DNS records, SSL and redirects planned for a clean cut-over.",
+  "skills": [
+    "DNS & SSL",
+    "Migrations",
+    "Redirect mapping"
+  ],
+  "stack": [
+    "WordPress",
+    "DNS",
+    "SSL"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "topic": "interactive",
+  "order": 2,
+  "title": "Interactive Product Viewer",
+  "platform": "React",
+  "type": "Front-end",
+  "art": "cubes",
+  "sample": true,
+  "summary": "Component-driven React front-end with a 3D product scene and touch controls.",
+  "skills": [
+    "3D scenes",
+    "Touch controls",
+    "Components"
+  ],
+  "stack": [
+    "React",
+    "TypeScript",
+    "three.js"
+  ]
+}

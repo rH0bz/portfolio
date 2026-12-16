@@ -1,0 +1,20 @@
+{
+  "topic": "web-apps",
+  "order": 3,
+  "title": "Recruitment API & GA4 Tracking",
+  "platform": "Laravel",
+  "type": "Integration",
+  "art": "api",
+  "sample": true,
+  "summary": "Recruitment API integration with GA4 source tracking for every application.",
+  "skills": [
+    "REST APIs",
+    "GA4 events",
+    "Attribution"
+  ],
+  "stack": [
+    "Laravel",
+    "REST API",
+    "GA4"
+  ]
+}

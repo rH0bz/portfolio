@@ -1,5 +1,6 @@
 import { Fragment, type MouseEvent, type ReactNode } from 'react';
-import { TOPICS, type Section, type Topic } from '@/content/topics';
+import type { TopicLink } from '@/content/helpers';
+import type { Section, Topic } from '@/content/schema';
 import { mailto } from '@/lib/site';
 
 /** Renders "Text <em>highlight</em>" titles without innerHTML. */
@@ -37,12 +38,13 @@ function mockSvg(kind: Topic['mock'], a: string, s: string) {
 interface PanelProps {
   t: Topic;
   s: Section;
+  others: TopicLink[];
   show: boolean;
   goTo: (i: number) => void;
   nav: (href: string) => (e: MouseEvent) => void;
 }
 
-export function Panel({ t, s, show, goTo, nav }: PanelProps) {
+export function Panel({ t, s, others, show, goTo, nav }: PanelProps) {
   const H = s.kind === 'intro' ? 'h1' : 'h2';
   const go = (i: number) => (e: MouseEvent) => { e.preventDefault(); goTo(i); };
   return (
@@ -81,7 +83,7 @@ export function Panel({ t, s, show, goTo, nav }: PanelProps) {
             <a className="btn" href={`/#${t.back}`} onClick={nav(`/#${t.back}`)}>← Back to the city</a>
           </div>
           <div className="others">
-            {TOPICS.filter((o) => o.slug !== t.slug).map((o) => (
+            {others.map((o) => (
               <a key={o.slug} className="box" href={`/${o.slug}`} onClick={nav(`/${o.slug}`)}>
                 <i style={{ background: o.accent }} />
                 {o.name}

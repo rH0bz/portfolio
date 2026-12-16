@@ -1,0 +1,20 @@
+{
+  "topic": "stores",
+  "order": 4,
+  "title": "Store Speed & Schema Pass",
+  "platform": "Shopify",
+  "type": "Optimization",
+  "art": "table",
+  "sample": true,
+  "summary": "App clean-up, asset optimization and Product/FAQ schema for search.",
+  "skills": [
+    "Core Web Vitals",
+    "Schema",
+    "App audit"
+  ],
+  "stack": [
+    "Shopify",
+    "Liquid",
+    "Search Console"
+  ]
+}

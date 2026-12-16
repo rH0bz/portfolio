@@ -1,0 +1,20 @@
+{
+  "topic": "web-apps",
+  "order": 4,
+  "title": "Operations Portal",
+  "platform": "Lumen",
+  "type": "Web app",
+  "art": "table",
+  "sample": true,
+  "summary": "Lumen API with an Angular front-end for orders, approvals and reports.",
+  "skills": [
+    "API design",
+    "Approvals",
+    "Reporting"
+  ],
+  "stack": [
+    "Lumen",
+    "Angular",
+    "MySQL"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Robs",
+  "title": "Robs — From blueprint to launch",
+  "description": "Robin Berido Jr. — Full Stack & Shopify Developer and Project Lead. Custom Shopify stores, WordPress & HubSpot CMS sites, Laravel web apps, technical SEO/AEO/GEO, and interactive experiences.",
+  "email": "robinberidojr@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/robin-berido-jr-730992207",
+  "person": {
+    "name": "Robin Berido Jr.",
+    "jobTitle": "Full Stack & Shopify Developer · Project Lead",
+    "knowsAbout": [
+      "Shopify",
+      "WordPress",
+      "HubSpot CMS",
+      "Laravel",
+      "React",
+      "Next.js",
+      "Three.js",
+      "Technical SEO"
+    ]
+  }
+}

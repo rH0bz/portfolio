@@ -1,0 +1,20 @@
+{
+  "topic": "websites",
+  "order": 2,
+  "title": "Service Pages & Block Library",
+  "platform": "WordPress",
+  "type": "Block library",
+  "art": "landing",
+  "sample": true,
+  "summary": "Reusable service, team and FAQ blocks with schema markup built in.",
+  "skills": [
+    "Reusable blocks",
+    "Schema markup",
+    "Responsive layout"
+  ],
+  "stack": [
+    "WordPress",
+    "PHP",
+    "CSS"
+  ]
+}

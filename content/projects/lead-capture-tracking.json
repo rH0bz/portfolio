@@ -1,0 +1,20 @@
+{
+  "topic": "marketing",
+  "order": 3,
+  "title": "Lead Capture & Tracking",
+  "platform": "HubSpot",
+  "type": "Integration",
+  "art": "dashboard",
+  "sample": true,
+  "summary": "Forms, CTAs and GA4/GTM events wired into CRM contact records and deal stages.",
+  "skills": [
+    "CRM properties",
+    "Event tracking",
+    "Attribution"
+  ],
+  "stack": [
+    "HubSpot CRM",
+    "GA4",
+    "GTM"
+  ]
+}

@@ -12,7 +12,6 @@ import { clamp, ease, lerp, smoother } from '@/lib/math';
 import { setFlag } from '@/lib/nav';
 import { COL, PROJECTS } from './models';
 import { setH } from './Building';
-import { SATS } from './satData';
 import { setSatH } from './Satellites';
 import type { BuildingRT, CityStore, SatRT } from './store';
 
@@ -22,7 +21,6 @@ const T2 = 0.78;
 const START = new THREE.Vector3(6, 14, 18);
 const END = new THREE.Vector3(0, 22, 0);
 const UP = new THREE.Vector3(0, 1, 0);
-const SAYS = ['Hi there! 👋', 'Beep boop!', "Let's build something!", 'Keep scrolling!', 'Need a website?', 'Wheee!'];
 const C = { blue: new THREE.Color(COL.blue), yellow: new THREE.Color(COL.yellow), white: new THREE.Color(0xffffff), pale: new THREE.Color(0xbcd0ff) };
 const PAPER = new THREE.Color(0x1d4e9e);
 const BG0 = new THREE.Color(COL.bg);
@@ -158,11 +156,11 @@ export function CityDirector({ store }: { store: CityStore }) {
   };
   const openBlueprint = (i: number, href: string) => {
     const b = B()[i];
-    if (b) leaveFor(b, href, b.p.name);
+    if (b) leaveFor(b, href, store.names[i]);
   };
   const openSection = (idx: number) => {
     const s = S()[idx];
-    if (s) leaveFor({ center: s.center, radius: 2.2, top: s.top + 1.5 }, s.href, `${PROJECTS[s.bi].name} · ${s.label}`);
+    if (s) leaveFor({ center: s.center, radius: 2.2, top: s.top + 1.5 }, s.href, `${store.names[s.bi]} · ${s.label}`);
   };
 
   /* ---------- free play ---------- */
@@ -174,7 +172,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     R.fpPos.copy(store.robot.group.position); R.fpVel.set(0, 0, 0); R.look.yawT = R.look.pitchT = 0;
     R.sph.setFromVector3(R.off.subVectors(camera.position, R.fpPos)); R.freeTheta = R.sph.theta; R.freePhi = 0.95; R.enterT = 1.6;
     R.lastUI = '';
-    say("Let's fly! ✈️", 2);
+    say(store.fly, 2);
     store.setUI({ free: true });
   };
   const exitFree = () => {
@@ -196,7 +194,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     const robot = store.robot!.group;
     if (R.joyT > 0.4) return;
     R.joyT = 1.3;
-    say(SAYS[R.sayI++ % SAYS.length], 2.2);
+    say(store.says[R.sayI++ % store.says.length], 2.2);
     const cols = [C.blue, C.yellow, C.white, new THREE.Color(0xff7a45), new THREE.Color(0x2fbf71)];
     for (let i = 0; i < 40; i++) {
       const v = new THREE.Vector3().randomDirection().multiplyScalar(2 + Math.random() * 3);
@@ -221,7 +219,7 @@ export function CityDirector({ store }: { store: CityStore }) {
 
   /** small celebration when a satellite finishes */
   const satPop = (s: SatRT) => {
-    const acc = new THREE.Color(SATS[s.idx].accent);
+    const acc = new THREE.Color(store.satDefs[s.idx].accent);
     const cols = [acc, C.yellow, C.white];
     for (let i = 0; i < 22; i++) {
       const v = new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 2.5);
@@ -404,7 +402,7 @@ export function CityDirector({ store }: { store: CityStore }) {
 
   /* ---------- first frame once every part has registered ---------- */
   const init = () => {
-    if (B().filter(Boolean).length < N || S().filter(Boolean).length < SATS.length || !store.robot || store.pipes.length < 5 || !store.bits) return false;
+    if (B().filter(Boolean).length < N || S().filter(Boolean).length < store.satDefs.length || !store.robot || store.pipes.length < 5 || !store.bits) return false;
     resize();
     if (!R.L) return false;
     layoutRoads();

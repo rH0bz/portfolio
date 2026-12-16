@@ -1,0 +1,76 @@
+{
+  "order": 5,
+  "hi": "#86e8b3",
+  "back": "shopify",
+  "name": "Online Stores",
+  "accent": "#2fbf71",
+  "soft": "#dff6e9",
+  "mock": "shop",
+  "subject": "Shopify Store Inquiry",
+  "sections": [
+    {
+      "obj": "storefront",
+      "label": "Overview",
+      "kind": "intro",
+      "kick": "Online Stores",
+      "title": "Custom Shopify stores <em>built to scale.</em>",
+      "text": "Custom and advanced Shopify development—combining tailored themes, Online Store 2.0 flexibility, and reliable third-party API integrations.",
+      "highlights": [
+        "Shopify & Liquid",
+        "Online Store 2.0",
+        "APIs & Webhooks"
+      ]
+    },
+    {
+      "obj": "cart",
+      "label": "Build",
+      "kind": "features",
+      "kick": "01 · How it's done",
+      "title": "Custom themes, cart flows, <em>and integrations.</em>",
+      "text": "Built with Liquid, Online Store 2.0 sections, Metafields, and the AJAX Cart API—plus custom apps and integrations via Admin and Storefront APIs (REST/GraphQL) and webhooks.",
+      "feats": [
+        "Online Store 2.0 Sections",
+        "Custom Cart & Metafields",
+        "REST & GraphQL Integrations"
+      ]
+    },
+    {
+      "obj": "phone",
+      "label": "Process",
+      "kind": "image",
+      "kick": "02 · How development works",
+      "title": "Safe theme staging and <em>end-to-end QA.</em>",
+      "text": "We audit your current theme, apps, and speed bottlenecks, develop in a duplicate theme or dev store, test cart and webhook flows thoroughly, and publish cleanly.",
+      "caption": "Blueprint: Custom Shopify product template & AJAX cart drawer"
+    },
+    {
+      "obj": "gauge",
+      "label": "Search & speed",
+      "kind": "highlights",
+      "kick": "03 · Search & speed",
+      "title": "Core Web Vitals and <em>SEO/AEO/GEO readiness.</em>",
+      "text": "Asset optimization, clean Liquid rendering, Product and FAQ schema markup, and streamlined app architecture keep storefronts fast and discoverable.",
+      "highlights": [
+        "Product & FAQ Schema",
+        "Core Web Vitals",
+        "Clean App Architecture"
+      ]
+    },
+    {
+      "obj": "coins",
+      "label": "Work",
+      "kind": "work",
+      "kick": "04 · Selected work",
+      "title": "Stores built on <em>Shopify.</em>",
+      "text": "Custom themes, cart flows, custom apps and speed work across Shopify stores. Click a card for details."
+    },
+    {
+      "obj": "packages",
+      "label": "Start",
+      "kind": "cta",
+      "kick": "05 · How we start",
+      "title": "Share your store goals and <em>integration needs.</em>",
+      "text": "Send over your store URL, the custom features or platform integrations you need, and your target launch timeline."
+    }
+  ]
+}

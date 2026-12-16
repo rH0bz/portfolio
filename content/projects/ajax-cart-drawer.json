@@ -1,0 +1,20 @@
+{
+  "topic": "stores",
+  "order": 2,
+  "title": "AJAX Cart Drawer",
+  "platform": "Shopify",
+  "type": "Cart flow",
+  "art": "landing",
+  "sample": true,
+  "summary": "Custom cart drawer on the AJAX Cart API with line-item properties.",
+  "skills": [
+    "AJAX Cart API",
+    "UX",
+    "Performance"
+  ],
+  "stack": [
+    "Shopify",
+    "Liquid",
+    "JavaScript"
+  ]
+}

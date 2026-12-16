@@ -1,0 +1,20 @@
+{
+  "topic": "stores",
+  "order": 1,
+  "title": "Custom Shopify Theme",
+  "platform": "Shopify",
+  "type": "Theme",
+  "art": "shop",
+  "sample": true,
+  "summary": "Online Store 2.0 theme with custom sections and metafield-driven product pages.",
+  "skills": [
+    "Liquid",
+    "OS 2.0 sections",
+    "Metafields"
+  ],
+  "stack": [
+    "Shopify",
+    "Liquid",
+    "JavaScript"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "topic": "web-apps",
+  "order": 2,
+  "title": "Survey Insights Dashboard",
+  "platform": "Laravel",
+  "type": "Dashboard",
+  "art": "dashboard",
+  "sample": true,
+  "summary": "Imports survey exports and turns them into filterable charts for leadership.",
+  "skills": [
+    "Data import",
+    "Charts",
+    "Filtering"
+  ],
+  "stack": [
+    "Laravel",
+    "MySQL",
+    "JavaScript"
+  ]
+}

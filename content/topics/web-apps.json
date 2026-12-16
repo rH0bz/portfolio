@@ -1,0 +1,76 @@
+{
+  "order": 3,
+  "hi": "#ffa79c",
+  "back": "laravel",
+  "name": "Custom Web Apps",
+  "accent": "#ff4b3e",
+  "soft": "#ffe5e2",
+  "mock": "dashboard",
+  "subject": "Custom Web App Inquiry",
+  "sections": [
+    {
+      "obj": "machine",
+      "label": "Overview",
+      "kind": "intro",
+      "kick": "Custom Web Apps",
+      "title": "Software tailored to <em>how your team works.</em>",
+      "text": "Custom web applications and REST APIs built with Laravel and PHP—replacing manual spreadsheets and disconnected workflows with one dependable system.",
+      "highlights": [
+        "Laravel & PHP",
+        "REST APIs",
+        "Workflow Automation"
+      ]
+    },
+    {
+      "obj": "integrations",
+      "label": "Build",
+      "kind": "features",
+      "kick": "01 · How it's done",
+      "title": "Built around real <em>operational workflows.</em>",
+      "text": "From applicant tracking systems and survey analytics dashboards to recruitment API integrations with GA4 source tracking and Lumen APIs paired with Angular or React front-ends.",
+      "feats": [
+        "Custom Business Logic",
+        "MySQL Data Architecture",
+        "Third-Party API Sync"
+      ]
+    },
+    {
+      "obj": "kanban",
+      "label": "Process",
+      "kind": "image",
+      "kick": "02 · How development works",
+      "title": "Clear data models and <em>guarded code quality.</em>",
+      "text": "We define user roles, data schemas, and integrations upfront, build iteratively with coding guardrails and automated code review, and test edge cases before launch.",
+      "caption": "Blueprint: Custom operations dashboard & API workflow view"
+    },
+    {
+      "obj": "board",
+      "label": "Visibility",
+      "kind": "highlights",
+      "kick": "03 · Visibility",
+      "title": "Pipelines, permissions, and <em>live reporting.</em>",
+      "text": "Centralized records, role-based access control, and live dashboards keep approvals, tasks, and metrics clear across your team.",
+      "highlights": [
+        "Role-Based Access",
+        "Live Dashboards",
+        "Audit-Ready Data"
+      ]
+    },
+    {
+      "obj": "database",
+      "label": "Work",
+      "kind": "work",
+      "kick": "04 · Selected work",
+      "title": "Systems that replaced <em>spreadsheets.</em>",
+      "text": "Laravel and Lumen apps, dashboards and API integrations built around real workflows. Click a card for details."
+    },
+    {
+      "obj": "gears",
+      "label": "Start",
+      "kind": "cta",
+      "kick": "05 · How we start",
+      "title": "Tell me what you want <em>to automate.</em>",
+      "text": "Describe the manual bottleneck you want to solve, who uses the system, and any external tools or APIs it needs to connect with."
+    }
+  ]
+}
