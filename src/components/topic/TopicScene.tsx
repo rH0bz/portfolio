@@ -40,7 +40,7 @@ export const TopicCanvas = memo(function TopicCanvas({ topic, work, store, famil
       <Street n={topic.sections.length} hi={hi} store={store} />
       <SparksMesh store={store} />
       <TopicDirector store={store} />
-      <Prewarm />
+      <Prewarm onReady={() => store.onSceneReady()} />
     </Canvas>
   );
 });
