@@ -6,8 +6,8 @@
    "draw-in" works for every model without each model knowing about it. */
 
 import * as THREE from 'three';
-import { createContext, memo, useContext, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Cyl, Sph } from '@/lib/geometry';
 import { useReducedMotion } from '@/lib/motion';
 
@@ -165,4 +165,24 @@ export function Molecule({ radius, p, anim }: { radius: number; p: V3; anim: Ani
       ))}
     </AnimGroup>
   );
+}
+
+/* ---------- startup performance ---------- */
+
+/** Pixel density for <Canvas>: phones and tablets cap at 1.5× (fill rate is their bottleneck), desktops keep 2×. */
+export const CANVAS_DPR: [number, number] = [1, typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2];
+
+/** Put inside a <Canvas frameloop="never">: compiles every shader first — in the background where the browser
+    supports parallel shader compiling — then starts the render loop. Without it the first frame compiles them
+    all at once and freezes the page for a moment. Gives up waiting after 4 s so the scene always starts. */
+export function Prewarm() {
+  const { gl, scene, camera, setFrameloop } = useThree();
+  useEffect(() => {
+    let live = true;
+    const start = () => { if (live) setFrameloop('always'); };
+    const timer = setTimeout(start, 4000);
+    gl.compileAsync(scene, camera).then(start, start).finally(() => clearTimeout(timer));
+    return () => { live = false; clearTimeout(timer); };
+  }, [gl, scene, camera, setFrameloop]);
+  return null;
 }

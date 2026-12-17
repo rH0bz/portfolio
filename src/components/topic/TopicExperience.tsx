@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { CANVAS_DPR, Prewarm } from '@/three/kit';
 import { calloutsFor, sectionFromHash, workCallouts, type TopicLink } from '@/content/helpers';
 import type { Topic, WorkItem } from '@/content/schema';
 import { pad2 } from '@/lib/math';
@@ -28,7 +29,8 @@ const TopicCanvas = memo(function TopicCanvas({ topic, work, store }: { topic: T
   return (
     <Canvas
       flat
-      dpr={[1, 2]}
+      frameloop="never"
+      dpr={CANVAS_DPR}
       camera={{ fov: 32, near: 0.1, far: 500, position: [5, 4.2, 12] }}
       gl={{ antialias: true }}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
@@ -41,6 +43,7 @@ const TopicCanvas = memo(function TopicCanvas({ topic, work, store }: { topic: T
       <Street n={topic.sections.length} hi={hi} store={store} />
       <SparksMesh store={store} />
       <TopicDirector store={store} />
+      <Prewarm />
     </Canvas>
   );
 });

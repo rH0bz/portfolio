@@ -5,6 +5,7 @@ import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Bits } from '@/three/bits';
+import { CANVAS_DPR, Prewarm } from '@/three/kit';
 import { Building } from './Building';
 import { CityDirector } from './Director';
 import { COL, PROJECTS } from './models';
@@ -113,7 +114,8 @@ export const CityCanvas = memo(function CityCanvas({ store }: { store: CityStore
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 2]}
+      frameloop="never"
+      dpr={CANVAS_DPR}
       camera={{ fov: 32, near: 0.1, far: 500, position: [70, 60, 70] }}
       gl={{ antialias: true }}
       onCreated={({ gl }) => {
@@ -123,6 +125,7 @@ export const CityCanvas = memo(function CityCanvas({ store }: { store: CityStore
       }}
     >
       <CityWorld store={store} />
+      <Prewarm />
     </Canvas>
   );
 });
