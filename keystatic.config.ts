@@ -108,6 +108,11 @@ export default config({
           description: 'Untick if the PageSpeed quota runs out: the audit then runs only the SEO checks.',
           defaultValue: true,
         }),
+        trendEnabled: fields.checkbox({
+          label: 'Real-user trend on',
+          description: 'Weekly Core Web Vitals from real Chrome visitors (Google CrUX, free). Untick to leave it out of the audit.',
+          defaultValue: true,
+        }),
         auditLimit: fields.integer({
           label: 'Audits per visitor (per 10 minutes)',
           defaultValue: 8,

@@ -93,6 +93,6 @@ export const BUILD_FLOWS: { title: string; steps: { name: string; note: string }
 ];
 
 export const BUILD_NOTES: string[] = [
-  'The free SEO audit runs on the server: it fetches the page you enter and checks titles, headings, image alt text, canonical and social tags, structured data, robots.txt and the sitemap. The speed score comes from Google PageSpeed Insights, and it is rate-limited to stay fair.',
+  'The free SEO audit runs on the server: it fetches the page you enter and checks titles, headings, image alt text, canonical and social tags, structured data, robots.txt and the sitemap. The speed score comes from Google PageSpeed Insights, a 6-month real-user trend from the Chrome UX Report, and it is rate-limited to stay fair.',
   'No ads, no tracking scripts and no cookies for visitors.',
 ];

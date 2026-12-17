@@ -79,6 +79,7 @@ Set in `src/lib/site.ts`, resolved at build time:
 The "Free SEO audit" button on the main page runs Google PageSpeed Insights (Lighthouse scores + Core Web Vitals) and our own technical SEO checks (`src/lib/audit/`) on any public URL.
 
 - **Needs `PSI_API_KEY`.** Without it, Google's shared anonymous quota is almost always used up and only the SEO checklist works. Get a free key: Google Cloud Console → enable *PageSpeed Insights API* → Credentials → Create API key (restrict it to that API). Add it in Vercel → Settings → Environment Variables, and locally in `.env.local` as `PSI_API_KEY=…`.
+- **Real-user trend needs `CRUX_API_KEY`** (free, no billing). Google Cloud Console → enable *Chrome UX Report API* → Credentials → Create API key → restrict it to *Chrome UX Report API* only → add it as `CRUX_API_KEY` in Vercel and `.env.local`. The CrUX API has no paid tier (over its ~150/minute quota Google refuses, never bills); the site also caps itself at 60 calls a minute and caches each result for 12 hours (the data changes weekly). Without a working key the audit says the trend isn't set up and the server log says why. Switch: Keystatic → Settings → *Real-user trend on*.
 - The server fetches visitor-supplied URLs, so `src/lib/audit/safeFetch.ts` blocks private/internal addresses (checked at connect time), non-standard ports, long redirect chains and oversized responses. Audits are limited to 8 per IP per 10 minutes per server instance.
 
 ## Deploy (Vercel + GitHub)

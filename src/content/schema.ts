@@ -75,6 +75,8 @@ export const settingsSchema = z.strictObject({
   auditEnabled: z.boolean(),
   /** Google PageSpeed part of the audit (the own SEO checks still run when off) */
   speedTestEnabled: z.boolean(),
+  /** real-user Core Web Vitals trend (Chrome UX Report History API, free) in the audit */
+  trendEnabled: z.boolean().default(true),
   /** audits per visitor per 10 minutes */
   auditLimit: z.number().int().min(1).max(50),
   /** leave out projects marked `sample` everywhere */

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AuditResponse } from '@/app/api/audit/route';
 import type { Check, CheckStatus } from '@/lib/audit/checks';
 import { mailto } from '@/lib/site';
+import { Trend } from './Trend';
 
 /* "Free SEO audit" popup: Google Lighthouse scores (via PageSpeed Insights) + basic technical SEO checks.
    The work happens in /api/audit. */
 
 const STEPS = ['Fetching your page…', 'Checking titles, headings and meta tags…', 'Reading robots.txt and the sitemap…',
-  'Running Lighthouse on Google’s servers…', 'Measuring Core Web Vitals…', 'Still testing — slow pages take longer…'];
+  'Running Lighthouse on Google’s servers…', 'Measuring Core Web Vitals…', 'Pulling 6 months of real-user data…', 'Still testing — slow pages take longer…'];
 const ICON: Record<CheckStatus, string> = { pass: '✓', warn: '!', fail: '✕', info: 'i' };
 const tone = (s: number | null) => (s == null ? 'na' : s >= 90 ? 'good' : s >= 50 ? 'ok' : 'bad');
 const cwvTone = (c: string) => (c === 'FAST' ? 'good' : c === 'AVERAGE' ? 'ok' : 'bad');
@@ -77,7 +78,7 @@ export function SiteAudit({ open, onClose }: { open: boolean; onClose: () => voi
     try {
       const r = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, strategy }), signal: c.signal });
       const j = await r.json().catch(() => ({ error: 'The audit service returned an unexpected response.' }));
-      if (!r.ok && !j.checks && !j.psi) setError(j.error ?? 'The audit failed. Please try again.');
+      if (!r.ok && !j.checks && !j.psi && !j.trend) setError(j.error ?? 'The audit failed. Please try again.');
       else setRes(j);
     } catch (err) {
       if ((err as Error).name !== 'AbortError') setError('Couldn’t reach the audit service. Check your connection and try again.');
@@ -145,6 +146,15 @@ export function SiteAudit({ open, onClose }: { open: boolean; onClose: () => voi
               </>
             ) : (
               <div className="aerr soft">Speed test unavailable: {res.psiError}</div>
+            )}
+
+            {res.trendOn && (
+              <>
+                <h3>Real-user trend <span className="hint">last 6 months</span></h3>
+                {res.trend ? <Trend trend={res.trend} />
+                  : res.trendError ? <div className="aerr soft">{res.trendError}</div>
+                  : <p className="anote">Chrome doesn’t publish real-user data for this site yet: it needs a steady flow of visits first. The lab results above still apply.</p>}
+              </>
             )}
 
             {res.checks ? (

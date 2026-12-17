@@ -230,6 +230,33 @@ body.free .card .secs{display:none}
 .ring b{position:absolute;top:0;left:0;right:0;height:72px;display:grid;place-items:center;font-size:20px}
 .ring span{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:6px}
 .good{--c:#0c9d58}.ok{--c:#d97706}.bad{--c:#e0362c}.na{--c:#94a3b8}
+/* real-user trend (CrUX History) in the audit */
+.audit h3 .hint{font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:none;color:var(--ink);margin-left:6px}
+.trend .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.tchart{position:relative;margin:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px}
+.tchart figcaption small{display:block;font-size:11.5px;color:var(--ink)}
+.tchart .tnow{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.tchart .tnow b{font-size:20px;color:var(--c)}
+.tchart .tnow em{font-style:normal;font-size:11px;font-weight:600;color:var(--c)}
+.tchart .tsub{display:block;font-size:11.5px;color:var(--ink);min-height:1.4em}
+.tchart .tplot{position:relative;margin-top:8px}
+.tchart svg{display:block;width:100%;height:64px;border-radius:6px;touch-action:pan-y;cursor:crosshair}
+.zgood{fill:rgba(12,157,88,.09);background:rgba(12,157,88,.25)}
+.zok{fill:rgba(217,119,6,.09);background:rgba(217,119,6,.25)}
+.zbad{fill:rgba(224,54,44,.08);background:rgba(224,54,44,.25)}
+.tline{fill:none;stroke:var(--navy);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tcross{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
+.tchart .tdot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--navy);box-shadow:0 0 0 2px #fff;pointer-events:none}
+.trend .tkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink);margin-top:10px}
+.tkey span{display:inline-flex;align-items:center;gap:5px}
+.tkey i{width:10px;height:10px;border-radius:3px}
+.tkey span:last-child{margin-left:auto}
+.ttable{margin-top:8px;font-size:12.5px}
+.ttable summary{cursor:pointer;color:var(--blue);font-weight:600}
+.ttable .tscroll{overflow-x:auto;margin-top:8px}
+.ttable table{border-collapse:collapse;width:100%;white-space:nowrap}
+.ttable th,.ttable td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.ttable th:first-child,.ttable td:first-child{text-align:left}
 .ring .fg{stroke:var(--c)}.ring b{color:var(--c)}
 .audit h3 em{font-style:normal;font-size:11px;letter-spacing:.3px;text-transform:none;color:#fff;background:var(--c);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:1px}
 .cwv,.lab{display:grid;gap:8px}

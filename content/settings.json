@@ -1,6 +1,7 @@
 {
   "auditEnabled": true,
   "speedTestEnabled": true,
+  "trendEnabled": true,
   "auditLimit": 8,
   "hideSampleProjects": false,
   "notice": ""

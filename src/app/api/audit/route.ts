@@ -1,11 +1,14 @@
 import { analyzeHtml, siteChecks, type Check } from '@/lib/audit/checks';
+import { CruxError, runCruxHistory, type CruxTrend } from '@/lib/audit/crux';
 import { psiReportUrl, runPsi, type PsiSummary, type Strategy } from '@/lib/audit/psi';
 import { FetchError, normalizeUrl, safeFetch } from '@/lib/audit/safeFetch';
 import { settings } from '@/content/settings';
 
 /* POST /api/audit  { url, strategy: 'mobile' | 'desktop' }
    Runs Google PageSpeed Insights (Lighthouse) and our own technical SEO checks in parallel.
-   Set PSI_API_KEY in the environment (Vercel → Settings → Environment Variables) for a reliable quota.
+   Also the real-user Core Web Vitals trend from the Chrome UX Report History API (free, see lib/audit/crux.ts).
+   Set PSI_API_KEY in the environment (Vercel → Settings → Environment Variables) for a reliable quota, and
+   CRUX_API_KEY (a key restricted to the Chrome UX Report API) for the trend.
    Switches (on/off, speed test, limit) come from Keystatic → Settings (content/settings.json). */
 
 export const maxDuration = 60;
@@ -20,6 +23,11 @@ export interface AuditResponse {
   psiError?: string;
   checks: Check[] | null;
   checksError?: string;
+  /** weekly real-user trend; null with no error = Chrome has no public data for this site */
+  trend: CruxTrend | null;
+  /** false when the trend is switched off in Settings */
+  trendOn: boolean;
+  trendError?: string;
 }
 
 // Basic per-IP limit (per server instance — enough to stop casual abuse, not a determined attacker).
@@ -52,7 +60,7 @@ export async function POST(request: Request) {
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
   if (limited(ip)) return err(429, 'Too many audits in a short time — please wait a few minutes.');
 
-  const [psi, checks] = await Promise.allSettled([
+  const [psi, checks, trend] = await Promise.allSettled([
     settings.speedTestEnabled
       ? runPsi(target.href, strategy, process.env.PSI_API_KEY)
       : Promise.reject(new Error('The speed test is switched off right now — the SEO checks below still ran.')),
@@ -63,6 +71,9 @@ export async function POST(request: Request) {
       const origin = new URL(page.url).origin;
       return { finalUrl: page.url, list: [...analyzeHtml(page), ...(await siteChecks(origin))] };
     })(),
+    settings.trendEnabled
+      ? runCruxHistory(target.href, strategy === 'desktop' ? 'DESKTOP' : 'PHONE', process.env.CRUX_API_KEY || process.env.PSI_API_KEY)
+      : Promise.resolve(null),
   ]);
 
   const out: AuditResponse = {
@@ -73,8 +84,11 @@ export async function POST(request: Request) {
     psiError: psi.status === 'rejected' ? (psi.reason instanceof Error ? psi.reason.message : 'Speed test failed.') : undefined,
     checks: checks.status === 'fulfilled' ? checks.value.list : null,
     finalUrl: checks.status === 'fulfilled' ? checks.value.finalUrl : undefined,
+    trend: trend.status === 'fulfilled' ? trend.value : null,
+    trendOn: settings.trendEnabled,
+    trendError: !settings.trendEnabled ? undefined : trend.status === 'rejected' ? (trend.reason instanceof CruxError ? trend.reason.message : 'The real-user trend isn’t available right now.') : undefined,
     checksError: checks.status === 'rejected' ? (checks.reason instanceof FetchError ? checks.reason.message : 'Couldn’t load the page for the SEO checks.') : undefined,
   };
-  if (!out.psi && !out.checks) return Response.json({ ...out, error: out.checksError ?? out.psiError }, { status: 502, headers: { 'cache-control': 'no-store' } });
+  if (!out.psi && !out.checks && !out.trend) return Response.json({ ...out, error: out.checksError ?? out.psiError }, { status: 502, headers: { 'cache-control': 'no-store' } });
   return Response.json(out, { headers: { 'cache-control': 'no-store' } });
 }
