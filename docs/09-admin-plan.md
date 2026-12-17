@@ -1,6 +1,6 @@
 # Admin plan: content management & control
 
-Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Go-live steps 1–2 done 2026-12-17 (GitHub App created and installed; editor signs in locally). Next: step 3, Vercel env vars. Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
+Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Go-live steps 1–3 done 2026-12-17 (GitHub App created and installed; Vercel env vars set; live /keystatic sign-in works). Next: step 4, branch rule on `main`. Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
 
 ## Goal
 
@@ -87,7 +87,7 @@ All free tiers: GitHub, Vercel Hobby (Edge Config, functions), Upstash/Neon, Res
 - `robots.txt` disallows `/keystatic` and `/api/`.
 - Verified: build passes; Keystatic's reader parses all 23 files; an edit + save in the editor round-trips and the page still renders; public page bundles contain no editor or zod code.
 
-### Phase 1 go-live (owner steps) — steps 1–2 done 2026-12-17, next step 3
+### Phase 1 go-live (owner steps) — steps 1–3 done 2026-12-17, next step 4
 Where things stand: Phase 1 is pushed (7bb5a44). The live `/keystatic` shows "isn't set up yet" until step 3.
 Locally, `.env.local` already has `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`. Commit 62557b9 (dev-only `allowedDevOrigins: ['127.0.0.1']`) is local and not pushed; the live site doesn't need it.
 
@@ -99,7 +99,7 @@ Locally, `.env.local` already has `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`. Commit
    - Keystatic writes 4 keys into `.env`, which is gitignored. Never paste them in chat or commit them.
    - Restart the dev server so it reads `.env`.
 2. ✅ **Install the app.** Done 2026-12-17 — editor dashboard loads on branch `main` as rH0bz. Log in with GitHub again and install the app on **Only select repositories → portfolio**. Saving in the editor now creates a `content/…` branch.
-3. **Vercel → Settings → Environment Variables (Production).**
+3. ✅ **Vercel → Settings → Environment Variables (Production).** Done 2026-12-17. Note: Vercel refuses `secret` visibility for `NEXT_PUBLIC_*` — the app slug uses `config` visibility.
    - Add `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`, copied from `.env`.
    - Do not add `NEXT_PUBLIC_KEYSTATIC_STORAGE`.
    - **Redeploy**: `NEXT_PUBLIC_*` values are baked in at build time.
