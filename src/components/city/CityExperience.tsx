@@ -10,6 +10,7 @@ import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
 import { scrollBehavior } from '@/lib/motion';
 import dynamic from 'next/dynamic';
 import { BUILDINGS } from './buildings';
+import { BUILD_NOTES, BUILD_STACK } from './buildInfo';
 import { buildSats } from './satData';
 import { createCityStore, veilProgress, type CityStore, type CityUI } from './store';
 
@@ -56,6 +57,7 @@ export function CityExperience({ content }: { content: CityContent }) {
   });
   const [resumeOpen, setResumeOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
+  const [buildOpen, setBuildOpen] = useState(false);
   const closeAudit = useCallback(() => setAuditOpen(false), []);
   const [loader, setLoader] = useState({ step: 0, hide: false });
 
@@ -134,6 +136,7 @@ export function CityExperience({ content }: { content: CityContent }) {
         </div>
       </div>
       <div className="ui hud-tr">
+        <button className="btn icon" onClick={() => setBuildOpen(true)} aria-label="How this site is built" title="How this site is built">?</button>
         {content.auditEnabled && <button className="btn" onClick={() => setAuditOpen(true)}><span className="lg">Free </span>SEO audit</button>}
         <button className="btn primary" onClick={() => setResumeOpen(true)}>View résumé</button>
       </div>
@@ -229,6 +232,26 @@ export function CityExperience({ content }: { content: CityContent }) {
           <div className="row">
             <a className="btn primary" href={mailto()}>Start a project</a>
             <button className="btn" onClick={() => setResumeOpen(false)}>Back to the city</button>
+          </div>
+        </article>
+      </div>
+
+      <div className={`ui modal${buildOpen ? ' show' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) setBuildOpen(false); }}
+        onKeyDown={(e) => { if (e.key === 'Escape') setBuildOpen(false); }}
+        role="dialog" aria-modal="true" aria-label="How this site is built" inert={!buildOpen}>
+        <article className="sheet build">
+          <h2 className="title">How this site is built</h2>
+          <div className="sub">The stack and the thinking behind this portfolio.</div>
+          <h3>Stack</h3>
+          <ul className="stack">{BUILD_STACK.map((t) => <li key={t.name}><b>{t.name}</b><span>{t.role}</span></li>)}</ul>
+          {BUILD_NOTES.map((n) => (
+            <div key={n.title}>
+              <h3>{n.title}</h3>
+              <ul>{n.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </div>
+          ))}
+          <div className="row">
+            <button className="btn primary" onClick={() => setBuildOpen(false)}>Back to the city</button>
           </div>
         </article>
       </div>
