@@ -159,7 +159,7 @@ export function SiteAudit({ open, onClose }: { open: boolean; onClose: () => voi
 
             {res.checks ? (
               <>
-                <h3>Technical SEO <span className="sum"><i className="pass">{count('pass')} passed</i><i className="warn">{count('warn')} to improve</i><i className="fail">{count('fail')} issues</i></span></h3>
+                <h3>Technical SEO <span className="sum"><i className="pass">{count('pass')} passed</i><i className="warn">{count('warn')} to improve</i><i className="fail">{count('fail')} {count('fail') === 1 ? 'issue' : 'issues'}</i></span></h3>
                 {groups.map((g) => (
                   <div key={g} className="cgroup">
                     <h4>{g}</h4>
