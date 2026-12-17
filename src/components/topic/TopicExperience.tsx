@@ -14,8 +14,11 @@ import { ProjectModal, WorkTray } from './Work';
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Measuring twice…', 'Ready'];
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-// the 3D street (three.js, the largest script) loads after the page has painted, so the text shows first
-const TopicCanvas = dynamic(() => import('./TopicScene').then((m) => m.TopicCanvas), { ssr: false });
+// the 3D street (three.js, the largest script) is not part of the first bundle, so the text shows first.
+// Its download starts as soon as this module runs (in parallel with hydration and the font), not when it mounts.
+const loadScene = () => import('./TopicScene');
+if (typeof window !== 'undefined') void loadScene();
+const TopicCanvas = dynamic(() => loadScene().then((m) => m.TopicCanvas), { ssr: false });
 
 export function TopicExperience({ topic, others, work }: { topic: Topic; others: TopicLink[]; work: WorkItem[] }) {
   const N = topic.sections.length;

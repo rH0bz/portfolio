@@ -13,8 +13,11 @@ import { BUILDINGS } from './buildings';
 import { buildSats } from './satData';
 import { createCityStore, type CityStore, type CityUI } from './store';
 
-// the 3D city (three.js, the largest script) loads after the page has painted, so the text shows first
-const CityCanvas = dynamic(() => import('./CityScene').then((m) => m.CityCanvas), { ssr: false });
+// the 3D city (three.js, the largest script) is not part of the first bundle, so the text shows first.
+// Its download starts as soon as this module runs (in parallel with hydration), not when it mounts.
+const loadScene = () => import('./CityScene');
+if (typeof window !== 'undefined') void loadScene();
+const CityCanvas = dynamic(() => loadScene().then((m) => m.CityCanvas), { ssr: false });
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Laying the foundations…', 'Waking up the robot…', 'Ready'];
 const SECTION_H = '360vh';
