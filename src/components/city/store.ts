@@ -152,3 +152,10 @@ export function createCityStore(init: Pick<CityStore, 'satDefs' | 'names' | 'say
     api: { goTo: noop, scrollToEnd: noop, openBlueprint: noop, openSection: noop, enterFree: noop, exitFree: noop },
   };
 }
+
+/** Fills the progress bar on the "Back to …" veil (0…1). Steps: page ready, 3D code loaded, shaders
+    compiled, city positioned — then the director dissolves the veil. */
+export function veilProgress(store: CityStore, p: number) {
+  const bar = store.dom.bpveil?.querySelector<HTMLElement>('.vbar b');
+  if (bar && store.returning) bar.style.width = `${Math.round(Math.max(p, parseFloat(bar.style.width) / 100 || 0) * 100)}%`;
+}

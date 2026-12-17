@@ -8,6 +8,12 @@ export function setFlag(k: NavFlag, on = true) {
   } catch {}
 }
 
+/** sessionStorage key holding the topic name shown on the "Back to …" veil of the home page. */
+export const RETURN_LABEL_KEY = 'bp-return-name';
+export function setReturnLabel(name: string) {
+  try { sessionStorage.setItem(RETURN_LABEL_KEY, name); } catch {}
+}
+
 /** Reads a flag and clears it. */
 export function takeFlag(k: NavFlag) {
   try {

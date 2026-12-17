@@ -5,17 +5,18 @@ import { SiteAudit } from '@/components/audit/SiteAudit';
 import type { SatTopic } from '@/content/helpers';
 import type { Card, Home, Resume } from '@/content/schema';
 import { pad2 } from '@/lib/math';
-import { takeFlag } from '@/lib/nav';
+import { RETURN_LABEL_KEY, takeFlag } from '@/lib/nav';
 import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
 import { scrollBehavior } from '@/lib/motion';
 import dynamic from 'next/dynamic';
 import { BUILDINGS } from './buildings';
 import { buildSats } from './satData';
-import { createCityStore, type CityStore, type CityUI } from './store';
+import { createCityStore, veilProgress, type CityStore, type CityUI } from './store';
 
 // the 3D city (three.js, the largest script) is not part of the first bundle, so the text shows first.
 // Its download starts as soon as this module runs (in parallel with hydration), not when it mounts.
 const loadScene = () => import('./CityScene');
+const RETURN_NAME = `try{var n=sessionStorage.getItem('${RETURN_LABEL_KEY}');if(n)document.getElementById('bp-to').textContent=n}catch(e){}`;
 if (typeof window !== 'undefined') void loadScene();
 const CityCanvas = dynamic(() => loadScene().then((m) => m.CityCanvas), { ssr: false });
 
@@ -70,6 +71,9 @@ export function CityExperience({ content }: { content: CityContent }) {
       const v = store.dom.bpveil;
       if (v) { v.style.opacity = '1'; v.classList.add('returning'); }
       document.documentElement.classList.remove('bp-return');
+      try { sessionStorage.removeItem(RETURN_LABEL_KEY); } catch {}
+      veilProgress(store, 0.3); // page is interactive
+      loadScene().then(() => veilProgress(store, 0.55)); // 3D code downloaded
       // safety net: if the 3D never starts (no WebGL, script error), don't leave the page covered
       const t = setTimeout(() => { if (v && v.style.opacity === '1') { v.style.transition = 'opacity .6s'; v.style.opacity = '0'; } }, 8000);
       return () => clearTimeout(t);
@@ -229,7 +233,15 @@ export function CityExperience({ content }: { content: CityContent }) {
         </article>
       </div>
 
-      <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}><span className="go">Opening blueprint…</span><span className="back">Back to the city…</span></div>
+      <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}>
+        <span className="go">Opening blueprint…</span>
+        <div className="back">
+          <span>Back to <b id="bp-to" suppressHydrationWarning>the city</b></span>
+          <i className="vbar"><b /></i>
+        </div>
+        {/* runs while the HTML is parsed, before the first paint: name the topic we're returning to */}
+        <script dangerouslySetInnerHTML={{ __html: RETURN_NAME }} />
+      </div>
       <div className={`ui loader${loader.hide ? ' hide' : ''}`}>
         <div className="bar"><i style={{ width: `${(Math.min(loader.step, LOAD_STEPS.length) / LOAD_STEPS.length) * 100}%` }} /></div>
         <p>{LOAD_STEPS[Math.min(loader.step, LOAD_STEPS.length - 1)]}</p>

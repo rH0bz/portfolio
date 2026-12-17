@@ -6,7 +6,7 @@ import { sectionFromHash, type TopicLink } from '@/content/helpers';
 import type { Topic, WorkItem } from '@/content/schema';
 import { pad2 } from '@/lib/math';
 import { mailto } from '@/lib/site';
-import { setFlag, takeFlag } from '@/lib/nav';
+import { setFlag, setReturnLabel, takeFlag } from '@/lib/nav';
 import { MINIMAP } from './minimap';
 import { Panel } from './Panels';
 import { createTopicStore, type TopicStore, type TopicUI } from './store';
@@ -72,6 +72,7 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
     e.preventDefault();
     const toCity = href === '/' || href.startsWith('/#');
     setFlag(toCity ? 'bp-return' : 'bp-arrive');
+    if (toCity) setReturnLabel(href === '/' ? '' : topic.name); // the logo goes to the top of the city, not this building
     setLoader({ step: LOAD_STEPS.length, hide: false, quick: true, text: toCity ? 'Back to the city…' : 'Opening blueprint…' });
     setTimeout(() => (location.href = href), 460);
   }, []);

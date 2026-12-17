@@ -14,7 +14,7 @@ import { setFlag } from '@/lib/nav';
 import { COL, PROJECTS } from './models';
 import { setH } from './Building';
 import { setSatH } from './Satellites';
-import type { BuildingRT, CityStore, SatRT } from './store';
+import { veilProgress, type BuildingRT, type CityStore, type SatRT } from './store';
 
 const N = PROJECTS.length;
 const T1 = 0.32;
@@ -421,6 +421,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     if (store.returning) {
       // coming back from a topic blueprint: start as blueprint and turn back into clay
       veil(1);
+      veilProgress(store, 1); // city positioned: fill the bar as the veil starts to dissolve
       R.trans = { dir: -1, t: 0, dur: 1.4, s: R.smooth };
     }
     if (location.hash) { applyHash(); setTimeout(applyHash, 60); }

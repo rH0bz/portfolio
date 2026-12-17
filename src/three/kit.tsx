@@ -175,14 +175,14 @@ export const CANVAS_DPR: [number, number] = [1, typeof window !== 'undefined' &&
 /** Put inside a <Canvas frameloop="never">: compiles every shader first — in the background where the browser
     supports parallel shader compiling — then starts the render loop. Without it the first frame compiles them
     all at once and freezes the page for a moment. Gives up waiting after 4 s so the scene always starts. */
-export function Prewarm() {
+export function Prewarm({ onReady }: { onReady?: () => void } = {}) {
   const { gl, scene, camera, setFrameloop } = useThree();
   useEffect(() => {
     let live = true;
-    const start = () => { if (live) setFrameloop('always'); };
+    const start = () => { if (live) { onReady?.(); setFrameloop('always'); } };
     const timer = setTimeout(start, 4000);
     gl.compileAsync(scene, camera).then(start, start).finally(() => clearTimeout(timer));
     return () => { live = false; clearTimeout(timer); };
-  }, [gl, scene, camera, setFrameloop]);
+  }, [gl, scene, camera, setFrameloop]); // eslint-disable-line react-hooks/exhaustive-deps -- onReady: first value only
   return null;
 }

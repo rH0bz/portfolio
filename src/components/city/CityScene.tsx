@@ -12,7 +12,7 @@ import { COL, PROJECTS } from './models';
 import { Pipes } from './Pipes';
 import { Robot } from './Robot';
 import { Satellites } from './Satellites';
-import type { CityStore } from './store';
+import { veilProgress, type CityStore } from './store';
 
 function RoomEnv({ intensity }: { intensity: number }) {
   const gl = useThree((s) => s.gl);
@@ -125,7 +125,7 @@ export const CityCanvas = memo(function CityCanvas({ store }: { store: CityStore
       }}
     >
       <CityWorld store={store} />
-      <Prewarm />
+      <Prewarm onReady={() => veilProgress(store, 0.85)} /* shaders compiled */ />
     </Canvas>
   );
 });
