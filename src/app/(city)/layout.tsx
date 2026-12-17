@@ -18,10 +18,17 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#e9f0f7' };
 
+// coming back from a topic page: cover the page with the blueprint veil before the first paint, so the
+// default home view never flashes while the 3D loads (CityExperience + the director take it from here)
+const RETURN_VEIL = "try{if(sessionStorage.getItem('bp-return')==='1')document.documentElement.classList.add('bp-return')}catch(e){}";
+
 export default function CityLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: browser extensions (e.g. Grammarly) add attributes to <html>/<body> before React hydrates
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: RETURN_VEIL }} />
+      </head>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

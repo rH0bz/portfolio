@@ -60,11 +60,19 @@ export function CityExperience({ content }: { content: CityContent }) {
 
   store.setUI = useCallback((patch: Partial<CityUI>) => setUIState((s) => ({ ...s, ...patch })), []);
 
-  // came back from a topic page? skip the loader and let the director dissolve blueprint -> clay
+  // came back from a topic page? skip the loader and let the director dissolve blueprint -> clay.
+  // The layout's head script already showed the veil before the first paint (html.bp-return); keep it up
+  // (inline) until the 3D has loaded and the director fades it out.
   useIsoLayoutEffect(() => {
     if (takeFlag('bp-return')) {
       store.returning = true;
       setLoader({ step: LOAD_STEPS.length, hide: true });
+      const v = store.dom.bpveil;
+      if (v) { v.style.opacity = '1'; v.classList.add('returning'); }
+      document.documentElement.classList.remove('bp-return');
+      // safety net: if the 3D never starts (no WebGL, script error), don't leave the page covered
+      const t = setTimeout(() => { if (v && v.style.opacity === '1') { v.style.transition = 'opacity .6s'; v.style.opacity = '0'; } }, 8000);
+      return () => clearTimeout(t);
     }
   }, [store]);
 
@@ -221,7 +229,7 @@ export function CityExperience({ content }: { content: CityContent }) {
         </article>
       </div>
 
-      <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}><span>Opening blueprint…</span></div>
+      <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}><span className="go">Opening blueprint…</span><span className="back">Back to the city…</span></div>
       <div className={`ui loader${loader.hide ? ' hide' : ''}`}>
         <div className="bar"><i style={{ width: `${(Math.min(loader.step, LOAD_STEPS.length) / LOAD_STEPS.length) * 100}%` }} /></div>
         <p>{LOAD_STEPS[Math.min(loader.step, LOAD_STEPS.length - 1)]}</p>

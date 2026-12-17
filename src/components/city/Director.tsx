@@ -152,6 +152,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     if (R.free) exitFree();
     R.trans = { dir: 1, t: 0, dur: 1.7, s: R.smooth, href, b: focus, from: R.camPos.clone(), lookFrom: R.camLook.clone() };
     document.body.classList.add('leaving');
+    store.dom.bpveil?.classList.remove('returning');
     const t = store.dom.bpveil?.querySelector('span');
     if (t) t.textContent = `Opening blueprint · ${name}`;
     document.documentElement.style.overflow = 'hidden';

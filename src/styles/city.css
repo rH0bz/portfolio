@@ -107,6 +107,10 @@ body.free .fp .joy,body.free .fp .updown,body.free .fp .fp-exit{pointer-events:a
 @media (pointer:coarse){.fp-top span{display:none}}
 .bpveil{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background-color:#1d4e9e;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px var(--font-sans),sans-serif;letter-spacing:1px;text-transform:uppercase}
 .bpveil span{border:1.5px dashed rgba(255,255,255,.7);padding:10px 16px;border-radius:4px;background:rgba(23,63,130,.6)}
+/* leaving for a topic shows "Opening blueprint…"; coming back (veil up before first paint) shows "Back to the city…" */
+.bpveil .back,html.bp-return .bpveil .go,.bpveil.returning .go{display:none}
+html.bp-return .bpveil .back,.bpveil.returning .back{display:inline}
+html.bp-return .bpveil{opacity:1}
 body.leaving .ui:not(.bpveil),body.leaving .herofade{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
 body.leaving .labels{opacity:0!important}
 @media (max-width:820px){
