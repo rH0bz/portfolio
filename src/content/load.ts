@@ -75,6 +75,10 @@ function loadAll(): Content {
   for (const { rel, slug } of files('projects')) {
     const p = read(rel, projectSchema);
     if (!topics.some((t) => t.slug === p.topic)) throw new ContentError(`content/${rel}: "topic": "${p.topic}" doesn't match any file in content/topics.`);
+    for (const s of Object.values(p.shots ?? {})) {
+      if (s && !fs.existsSync(path.join(process.cwd(), 'public', s.src)))
+        throw new ContentError(`content/${rel}: screenshot "${s.src}" doesn't exist in /public.`);
+    }
     (work[p.topic] ??= []).push({ slug, ...p });
   }
   Object.values(work).forEach((l) => l.sort((a, b) => a.order - b.order));

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   // dev only: Keystatic's GitHub mode sends you to 127.0.0.1 (GitHub's sign-in callback needs it)
   allowedDevOrigins: ['127.0.0.1'],
+  // project screenshots uploaded in Keystatic (public/img/projects); nothing else is run through the optimizer
+  images: { localPatterns: [{ pathname: '/img/projects/**', search: '' }], qualities: [75] },
   // the old "Cloud & Hosting" topic became the Toolkit page
   async redirects() {
     return [{ source: '/cloud', destination: '/toolkit', permanent: true }];

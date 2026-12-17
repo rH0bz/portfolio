@@ -70,6 +70,16 @@ export const topicSchema = z.strictObject({
 });
 
 // ---------- projects ----------
+/** One screenshot, uploaded in Keystatic to public/img/projects/<project>/… and served from /img/projects/….
+    An empty slot is saved as {} (blank fields are dropped on load) and becomes undefined. */
+const shot = z
+  .strictObject({
+    image: z.string().regex(/^\/img\/projects\/[\w./-]+\.(png|jpe?g|webp|avif)$/i, 'must be a png/jpg/webp/avif under /img/projects/').optional(),
+    alt: text.max(150).optional(),
+  })
+  .refine((s) => !s.image || s.alt, { message: 'alt text is required when a screenshot is uploaded', path: ['alt'] })
+  .transform((s) => (s.image ? { src: s.image, alt: s.alt! } : undefined));
+
 export const projectSchema = z.strictObject({
   /** slug of the topic page this project appears on */
   topic: text,
@@ -87,8 +97,8 @@ export const projectSchema = z.strictObject({
   caseStudy: link.optional(),
   art: z.enum(ART_KINDS),
   dark: z.boolean().optional(),
-  /** real screenshots [home, inner page, mobile] under /public — replaces the generated art */
-  images: z.array(link).max(3).optional(),
+  /** real screenshots per view; a missing view falls back to the generated art */
+  shots: z.strictObject({ home: shot.optional(), inner: shot.optional(), mobile: shot.optional() }).optional(),
   /** sample data — shown with a "Sample" label until replaced by a real project */
   sample: z.boolean().optional(),
 });

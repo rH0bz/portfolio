@@ -1,15 +1,16 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { Topic, WorkItem } from '@/content/schema';
 import { projectArt, type ArtView } from './projectArt';
 
 const VIEWS: [ArtView, string][] = [['home', 'Home'], ['inner', 'Inner page'], ['mobile', 'Mobile']];
 
-/** Preview image: a real screenshot when given, otherwise the generated illustration. */
-function Art({ w, t, view, i = 0 }: { w: WorkItem; t: Topic; view: ArtView; i?: number }) {
-  const src = w.images?.[i];
-  if (src) return <img src={src} alt={`${w.title} — ${VIEWS[i][1]}`} loading="lazy" />;
+/** Preview image: the real screenshot for this view when uploaded, otherwise the generated illustration. */
+function Art({ w, t, view, sizes }: { w: WorkItem; t: Topic; view: ArtView; sizes: string }) {
+  const shot = w.shots?.[view];
+  if (shot) return <Image className={`shot ${view}`} src={shot.src} alt={shot.alt} fill sizes={sizes} />;
   return <div className="art" dangerouslySetInnerHTML={{ __html: projectArt(w.art, view, t.accent, t.soft, w.dark, `${w.title} preview`) }} />;
 }
 
@@ -27,7 +28,7 @@ export function WorkTray({ t, items, show, onOpen }: { t: Topic; items: WorkItem
         {items.map((w, i) => (
           <article key={w.title} className="wcard" onClick={() => onOpen(i)}>
             <div className={`wimg${w.dark ? ' dark' : ''}`}>
-              <Art w={w} t={t} view="home" />
+              <Art w={w} t={t} view="home" sizes="300px" />
               <span className="wtag"><i />{w.platform}</span>
               <span className="wyear">{w.year ?? (w.sample ? 'Sample' : '')}</span>
             </div>
@@ -89,16 +90,16 @@ export function ProjectModal({ t, items, index, onClose, onGo }: {
       <div className="pm-sheet">
         <button ref={closeRef} className="pm-x" onClick={onClose} aria-label="Close">×</button>
         <div className="pm-media">
-          <div className={`pm-main${w.dark ? ' dark' : ''}`}><Art w={w} t={t} view={VIEWS[view][0]} i={view} /></div>
+          <div className={`pm-main${w.dark ? ' dark' : ''}`}><Art w={w} t={t} view={VIEWS[view][0]} sizes="(max-width: 820px) 100vw, 640px" /></div>
           <div className="pm-thumbs">
             {VIEWS.map(([v, label], i) => (
               <button key={v} className={i === view ? 'on' : ''} onClick={() => setView(i)} aria-label={label}>
-                <div className={w.dark ? 'dark' : ''}><Art w={w} t={t} view={v} i={i} /></div>
+                <div className={w.dark ? 'dark' : ''}><Art w={w} t={t} view={v} sizes="200px" /></div>
                 <span>{label}</span>
               </button>
             ))}
           </div>
-          {!w.images?.length && <p className="pm-note">Preview images are generated illustrations — real screenshots coming soon.</p>}
+          {!Object.values(w.shots ?? {}).some(Boolean) && <p className="pm-note">Preview images are generated illustrations — real screenshots coming soon.</p>}
         </div>
         <div className="pm-info">
           <span className="pm-tag"><i />{w.platform} · {t.name}</span>

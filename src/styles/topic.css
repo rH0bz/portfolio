@@ -102,6 +102,9 @@ main{position:relative;z-index:1;pointer-events:none}
 .wimg{position:relative;height:146px;background:var(--soft,#eef3f9);border-bottom:1px solid #e6ebf1;overflow:hidden}
 .wimg .art,.wimg img,.pm-main .art,.pm-main img,.pm-thumbs .art,.pm-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
 .art svg{display:block;width:100%;height:100%}
+/* uploaded screenshots: desktop views show the top of the page; mobile shows the whole phone shot */
+img.shot{object-position:top}
+img.shot.mobile{object-fit:contain}
 .wtag,.wyear{position:absolute;top:8px;font:600 10px var(--font-mono),monospace;letter-spacing:.6px;text-transform:uppercase;background:#fff;color:#1a2433;padding:4px 7px;border-radius:4px}
 .wtag{left:8px;display:flex;align-items:center;gap:5px}
 .wtag i,.pm-tag i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
@@ -121,10 +124,10 @@ main{position:relative;z-index:1;pointer-events:none}
 .pm.show{opacity:1;pointer-events:auto}
 .pm-sheet{position:relative;width:min(1140px,100%);max-height:94vh;overflow:auto;background:#fff;color:#1a2433;border-radius:18px;display:grid;grid-template-columns:1.2fr 1fr;box-shadow:0 40px 100px rgba(5,15,40,.45)}
 .pm-media{background:#eef1f4;padding:22px}
-.pm-main{border-radius:12px;overflow:hidden;aspect-ratio:400/280;background:var(--soft,#eef3f9)}
+.pm-main{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:400/280;background:var(--soft,#eef3f9)}
 .pm-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .pm-thumbs button{border:1px solid #d8dee6;background:#fff;border-radius:8px;padding:5px;cursor:pointer;text-align:left;font:500 10px var(--font-mono),monospace;letter-spacing:.6px;text-transform:uppercase;color:#4a5566}
-.pm-thumbs button div{aspect-ratio:400/250;border-radius:5px;overflow:hidden;margin-bottom:5px}
+.pm-thumbs button div{position:relative;aspect-ratio:400/250;border-radius:5px;overflow:hidden;margin-bottom:5px}
 .pm-thumbs button.on{border-color:#1a2433;box-shadow:0 0 0 1px #1a2433}
 .pm-note{font:500 11px var(--font-mono),monospace;color:#7a8696;margin-top:12px}
 .pm-info{position:relative;padding:28px 30px}

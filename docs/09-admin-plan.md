@@ -48,6 +48,15 @@ Edit the site's text, projects and screenshots without touching code, and contro
 ### Phase 2 — project screenshots (~½ day)
 - Image fields upload to `public/img/projects/`; render with `next/image`; generated art stays as fallback; alt text required.
 
+### Phase 2 — what was built (2026-12-17)
+- Projects have `shots: { home, inner, mobile }`, each `{ image, alt }`. In Keystatic: **Projects → a project → Screenshots**. Uploads go to `public/img/projects/<project>/shots/<view>/image.<ext>`.
+- A view without an image keeps the generated art. The "real screenshots coming soon" note shows only when no view has an image.
+- The build fails if an image has no alt text, isn't png/jpg/webp/avif, or the file is missing from `/public`.
+- Rendered with `next/image` (`fill`, sized per slot). Desktop shots are cropped from the top; mobile shots are shown whole (`contain`). `next.config.ts` limits optimization to `/img/projects/**`.
+- Replaced the unused `images` path list (no project used it).
+- Verified: Keystatic's reader and the site loader both parse a project with 2 of 3 shots; missing alt / missing file fail; page renders the optimized image; production build passes.
+- Note: a `content/…` branch created before this change doesn't have the new fields. Make a fresh branch from `main` (or update the old one) before uploading.
+
 ### Phase 3 — control panel `/admin` (2–3 days)
 - Auth: GitHub login (Auth.js) allowlisted to the owner's GitHub account; checked server-side on every admin route and API.
 - Edge Config switches: `auditEnabled`, `psiEnabled`, `auditLimit`, `hideSampleProjects`, `banner`.
@@ -119,7 +128,7 @@ Known harmless dev-overlay "1 Issue" on `/keystatic/setup`: a React `value` with
 ## Checklist
 - [x] Phase 0 — content in `content/**/*.json`, zod validation, server-side loading (2026-12-16)
 - [x] Phase 1 — Keystatic at `/keystatic`, local mode (2026-12-16)
-- [ ] Phase 1 go-live — GitHub App + env vars + branch rule (owner steps above)
-- [ ] Phase 2 — project screenshots
+- [x] Phase 1 go-live — GitHub App + env vars + branch rule (2026-12-17; step 6 collaborators when needed)
+- [x] Phase 2 — project screenshots (2026-12-17)
 - [ ] Phase 3 — `/admin` switches, audit log, dashboard
 - [ ] Phase 4 — leads form

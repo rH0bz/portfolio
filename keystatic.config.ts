@@ -35,6 +35,21 @@ const list = (label: string, max: number, itemLabel = 'Item', description?: stri
 const hex = (label: string) =>
   fields.text({ label, validation: { isRequired: true, pattern: { regex: /^#[0-9a-fA-F]{6}$/, message: 'A colour like #2f6bff' } } });
 
+/** A project screenshot: saved to public/img/projects/<project>/…, stored as /img/projects/<project>/…. */
+const shot = (label: string) =>
+  fields.object(
+    {
+      image: fields.image({
+        label: 'Image',
+        description: 'PNG, JPG, WebP or AVIF. Desktop around 1600×1000, mobile around 780×1600. Keep it under ~500 KB.',
+        directory: 'public/img/projects',
+        publicPath: '/img/projects/',
+      }),
+      alt: fields.text({ label: 'Alt text', description: 'Required with an image: what the screenshot shows, e.g. "Acme homepage with product grid".', validation: { length: { max: 150 } } }),
+    },
+    { label },
+  );
+
 const BUILDING_LABELS = { wp: 'WordPress', toolkit: 'Toolkit', laravel: 'Laravel', hubspot: 'HubSpot', shopify: 'Shopify', react: 'React / 3D' };
 const building = (label: string, description?: string) =>
   fields.select({ label, description, options: opts(BUILDING_IDS, BUILDING_LABELS), defaultValue: 'wp' });
@@ -202,12 +217,10 @@ export default config({
         caseStudy: link('Case study link'),
         art: fields.select({ label: 'Generated preview style', options: opts(ART_KINDS), defaultValue: 'site' }),
         dark: fields.checkbox({ label: 'Dark preview' }),
-        images: fields.array(fields.text({ label: 'Image path', validation: { isRequired: true, pattern: LINK } }), {
-          label: 'Screenshots',
-          description: 'Up to 3 paths under /public: home, inner page, mobile. Replaces the generated preview.',
-          itemLabel: (p) => p.value || 'Image',
-          validation: { length: { max: 3 } },
-        }),
+        shots: fields.object(
+          { home: shot('Home page (desktop)'), inner: shot('Inner page (desktop)'), mobile: shot('Mobile') },
+          { label: 'Screenshots', description: 'Real screenshots replace the generated preview, one view at a time. Empty views keep the generated art.' },
+        ),
       },
     }),
   },
