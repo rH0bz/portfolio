@@ -92,6 +92,9 @@ export interface CityStore {
   says: string[];
   fly: string;
   clock: { time: number; dt: number };
+  /** the live renderer and scene, read by the "How this site is built" panel for its live stats */
+  gl?: THREE.WebGLRenderer;
+  scene?: THREE.Scene;
   buildings: (BuildingRT | undefined)[];
   sats: (SatRT | undefined)[];
   /** satellite highlighted from the UI (card section links), -1 = none */

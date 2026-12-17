@@ -118,7 +118,9 @@ export const CityCanvas = memo(function CityCanvas({ store }: { store: CityStore
       dpr={CANVAS_DPR}
       camera={{ fov: 32, near: 0.1, far: 500, position: [70, 60, 70] }}
       gl={{ antialias: true }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
+        store.gl = gl;
+        store.scene = scene;
         gl.localClippingEnabled = true;
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = 1;
