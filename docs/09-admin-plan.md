@@ -1,6 +1,6 @@
 # Admin plan: content management & control
 
-Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Go-live steps 1–4 done 2026-12-17 (GitHub App; Vercel env vars; live /keystatic sign-in works; ruleset on `main`). Next: step 5, Vercel preview protection. Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
+Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Go-live steps 1–4 done 2026-12-17 (GitHub App; Vercel env vars; live /keystatic sign-in works; ruleset on `main`). Step 5 (preview protection off) done too. Remaining: step 6 collaborators when there are editors, then Phase 2. Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
 
 ## Goal
 
@@ -87,7 +87,7 @@ All free tiers: GitHub, Vercel Hobby (Edge Config, functions), Upstash/Neon, Res
 - `robots.txt` disallows `/keystatic` and `/api/`.
 - Verified: build passes; Keystatic's reader parses all 23 files; an edit + save in the editor round-trips and the page still renders; public page bundles contain no editor or zod code.
 
-### Phase 1 go-live (owner steps) — steps 1–4 done 2026-12-17, next step 5
+### Phase 1 go-live (owner steps) — steps 1–5 done 2026-12-17, step 6 when editors join
 Where things stand: Phase 1 is pushed (7bb5a44). The live `/keystatic` shows "isn't set up yet" until step 3.
 Locally, `.env.local` already has `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`. Commit 62557b9 (dev-only `allowedDevOrigins: ['127.0.0.1']`) is local and not pushed; the live site doesn't need it.
 
@@ -106,7 +106,7 @@ Locally, `.env.local` already has `NEXT_PUBLIC_KEYSTATIC_STORAGE=github`. Commit
    - Test by signing in at `https://robs-portfolio-three.vercel.app/keystatic`.
 4. ✅ **GitHub branch rule.** Done 2026-12-17: ruleset `protect main` — restrict deletions, block force pushes, PR with 1 approval; bypass: Repository admin (the owner can't approve their own PRs). Repo → Settings → Branches (or Rules → Rulesets) → `main`: require a pull request with 1 approval, and don't allow bypassing (the owner may be the only bypass).
    - Resulting flow: an editor saves, then clicks **Create pull request** in the editor; Vercel builds a preview; the owner reviews and merges, which publishes.
-5. **Vercel → Deployment Protection.** Turn off Vercel Authentication for previews, so editors can open preview links.
+5. ✅ **Vercel → Deployment Protection.** Done 2026-12-17. Turn off Vercel Authentication for previews, so editors can open preview links.
 6. **Collaborators.** Add each editor as a repo collaborator with **Write** access.
 7. **Optional.** Remove `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` from `.env.local` so local editing writes files directly again.
 
