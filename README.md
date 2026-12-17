@@ -34,10 +34,11 @@ src/
 │   ├── load.ts        ← server-only: reads + validates /content (invalid content fails the build)
 │   └── helpers.ts     ← pure helpers shared by server and client
 ├── components/
-│   ├── city/          ← CityExperience (HTML UI), CityScene (canvas), models (6 buildings),
-│   │                    Building, Pipes, Robot, Director (scroll timeline, camera, free play, transitions)
-│   └── topic/         ← TopicExperience (HTML UI), models (26 blueprint models), Station, Street,
-│                        Sparks, Panels, text (canvas labels), Director
+│   ├── city/          ← CityExperience (HTML UI), CityScene (canvas, lazy-loaded), buildings (the 6 buildings as
+│   │                    plain data), models (their 3D models), Building, Pipes, Robot, Director (scroll timeline,
+│   │                    camera, free play, transitions)
+│   └── topic/         ← TopicExperience (HTML UI), TopicScene (canvas, lazy-loaded), models (26 blueprint models),
+│                        Station, Street, Sparks, Panels, minimap, text (canvas labels), Director
 ├── three/kit.tsx      ← <Part>, <AnimGroup>, <Molecule>: shared R3F building blocks
 ├── lib/               ← geometry helpers, math, fonts, site URL, page-transition flags
 └── styles/            ← city.css, topic.css
@@ -46,6 +47,9 @@ src/
 The two route groups have **separate root layouts**, so the clay and blueprint stylesheets never mix. Moving between the city and a topic page is a full page load; the blueprint transition is built around that (sessionStorage flags in `lib/nav.ts`).
 
 ## How the 3D works
+
+- **Performance rule:** the page UI (`*Experience.tsx`) must not import three.js, directly or through a helper. The canvases are loaded with `next/dynamic` after the text has painted; three-free data lives in `city/buildings.ts`, `topic/minimap.ts` and `lib/math.ts`. Each canvas starts paused and compiles its shaders first (`<Prewarm>` in `three/kit.tsx`).
+- **Reduced motion:** `lib/motion.ts` — decorative loops, bursts and scripted smooth scrolling are off when the visitor's system asks for reduced motion.
 
 - Every model part is a `<Part geo color p rot anim …/>`. The surrounding `KitProvider` gives it its material (clay on the city, blueprint fill on topic pages) and blueprint edges. Clipping planes reveal it bottom-up as it "builds".
 - Each scene has one **Director** (`useFrame` with priority -1) that turns the scroll position into the story: build progress, camera, robot and UI state. Scene components register themselves in a small mutable store; React state is only updated when something visible changes (active card, progress, current section).
