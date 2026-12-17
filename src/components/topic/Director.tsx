@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { scrollBehavior, useReducedMotion } from '@/lib/motion';
 import { clamp, ease, lerp, pad2, smoother } from '@/lib/math';
 import { setH } from './Station';
 import { SP, type StationRT, type TopicStore } from './store';
@@ -14,6 +15,7 @@ const MW = 230;
 const MP = 18;
 
 export function TopicDirector({ store }: { store: TopicStore }) {
+  const reduced = useReducedMotion();
   const { camera: cam } = useThree();
   const camera = cam as THREE.PerspectiveCamera;
   const N = store.n;
@@ -27,7 +29,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
 
   useEffect(() => {
     const sectionY = (i: number) => i * H() + (i === 0 ? 0 : H() * 0.72);
-    store.api.goTo = (i: number) => scrollTo({ top: sectionY(i), behavior: 'smooth' });
+    store.api.goTo = (i: number) => scrollTo({ top: sectionY(i), behavior: scrollBehavior() });
     // every visit starts at section 01 — or at the section named in the URL (#seo-ready), fully drawn
     // (ignores remembered scroll positions and the back/forward cache)
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -65,6 +67,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const dt = Math.min(delta, 1 / 30);
     const time = (R.time += dt);
+    const idle = reduced ? 0 : time; // clock for decorative idle motion; frozen with reduce motion
     store.clock.time = time;
     store.clock.dt = dt;
     R.smooth += (R.target - R.smooth) * (1 - Math.exp(-dt * 7));
@@ -99,7 +102,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
           const z = side < 2 ? (side === 0 ? hd : -hd) : u * hd;
           store.sparks!.spawn(o.x + x, o.h, z, (x / hw) * 0.6, 0.6 + Math.random(), (z / hd) * 0.6, 0.6 + Math.random() * 0.5, 0.08 + Math.random() * 0.08);
         }
-        o.glow.material.opacity = 0.06 + Math.sin(time * 20) * 0.03;
+        o.glow.material.opacity = 0.06 + Math.sin(idle * 20) * 0.03;
       }
     });
 
@@ -123,7 +126,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
     const mmX = (MP + (MW - MP * 2) * clamp(camX / Math.max(1, (N - 1) * SP))).toFixed(1);
     store.dom.mmDot?.setAttribute('cx', mmX);
     store.dom.mmPulse?.setAttribute('cx', mmX);
-    store.movers.forEach((mv) => mv(time));
+    store.movers.forEach((mv) => mv(idle));
     store.sparks!.update(dt, camera);
 
     const show = k === 0 ? time > 0.9 : f > 0.45;

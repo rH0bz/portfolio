@@ -7,6 +7,7 @@ import type { Card, Home, Resume } from '@/content/schema';
 import { pad2 } from '@/lib/math';
 import { takeFlag } from '@/lib/nav';
 import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
+import { scrollBehavior } from '@/lib/motion';
 import { CityCanvas } from './CityScene';
 import { PROJECTS } from './models';
 import { buildSats } from './satData';
@@ -182,7 +183,7 @@ export function CityExperience({ content }: { content: CityContent }) {
           <a className="btn primary" href={mailto()}>Start a project</a>
           <button className="btn" onClick={() => store.api.enterFree()}>🎮 Free play</button>
           <button className="btn" onClick={() => setResumeOpen(true)}>View résumé</button>
-          <button className="btn" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>↺ Replay</button>
+          <button className="btn" onClick={() => scrollTo({ top: 0, behavior: scrollBehavior() })}>↺ Replay</button>
         </div>
         <p className="mail">or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
       </section>

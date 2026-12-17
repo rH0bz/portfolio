@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { clamp, ease, lerp, smoother } from '@/lib/math';
+import { scrollBehavior, useReducedMotion } from '@/lib/motion';
 import { setFlag } from '@/lib/nav';
 import { COL, PROJECTS } from './models';
 import { setH } from './Building';
@@ -40,6 +41,7 @@ const LIVE_AT = 0.9; // where "go to project" lands: building + satellites finis
 interface BpMat { m: THREE.Material & { color?: THREE.Color }; op: number; tr: boolean }
 
 export function CityDirector({ store }: { store: CityStore }) {
+  const reduced = useReducedMotion();
   const { camera: cam, scene, gl } = useThree();
   const camera = cam as THREE.PerspectiveCamera;
 
@@ -89,7 +91,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     else { R.INTRO.p.set(46, 40, 46); R.INTRO.l.set(0, 9, 0); }
     measure();
   };
-  const goTo = (i: number) => R.L && scrollTo({ top: R.L.secs[i][0] + R.L.secs[i][1] * LIVE_AT, behavior: 'smooth' });
+  const goTo = (i: number) => R.L && scrollTo({ top: R.L.secs[i][0] + R.L.secs[i][1] * LIVE_AT, behavior: scrollBehavior() });
 
   /* ---------- blueprint transition ---------- */
   const bpPrepare = () => {
@@ -288,7 +290,7 @@ export function CityDirector({ store }: { store: CityStore }) {
   useEffect(() => {
     store.api = {
       goTo,
-      scrollToEnd: () => R.L && scrollTo({ top: R.L.max, behavior: 'smooth' }),
+      scrollToEnd: () => R.L && scrollTo({ top: R.L.max, behavior: scrollBehavior() }),
       openBlueprint,
       openSection,
       enterFree,
@@ -509,6 +511,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     const L = R.L!;
     const dt = Math.min(delta, 1 / 30);
     const time = (R.time += dt);
+    const idle = reduced ? 0 : time; // clock for decorative idle motion; frozen with reduce motion
     store.clock.time = time;
     store.clock.dt = dt;
     const buildings = B();
@@ -542,7 +545,7 @@ export function CityDirector({ store }: { store: CityStore }) {
         el.className = 'label ' + st;
         el.querySelector('small')!.textContent = txt;
       }
-      if (b.ct >= 1 && !b.done) { b.done = true; if (i === active) burst(b); }
+      if (b.ct >= 1 && !b.done) { b.done = true; if (i === active && !reduced) burst(b); }
       if (b.ct < 1 && b.done) b.done = false;
       b.padMat.color.lerp(b.done ? PAD_LIVE : PAD_BP, Math.min(1, dt * 3));
       b.padLine.material.opacity = lerp(b.padLine.material.opacity, b.done ? 0 : 1, Math.min(1, dt * 3));
@@ -558,7 +561,7 @@ export function CityDirector({ store }: { store: CityStore }) {
       const flow = smoother(clamp((P.k - 0.85) / 0.15));
       P.balls.forEach((m, j) => {
         m.visible = flow > 0;
-        if (flow > 0) { m.position.copy(P.path.getPointAt(((time * 2.2) / P.len + j / P.balls.length) % 1)); m.scale.setScalar(flow); }
+        if (flow > 0) { m.position.copy(P.path.getPointAt(((idle * 2.2) / P.len + j / P.balls.length) % 1)); m.scale.setScalar(flow); }
       });
       const start = Math.floor(P.k * 160);
       P.dash.geometry.setDrawRange(start, 161 - start);
@@ -606,7 +609,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     R.prevDp.copy(dp);
     const rg = robot.group;
     rg.position.copy(dp);
-    rg.position.y += Math.sin(time * 2.2) * 0.25;
+    rg.position.y += Math.sin(idle * 2.2) * 0.25;
     rg.rotation.y = R.robotYaw;
     const spd = Math.hypot(vel.x, vel.z);
     if (spd > 1) {
@@ -619,7 +622,7 @@ export function CityDirector({ store }: { store: CityStore }) {
       rg.rotation.y += dy * Math.min(1, dt * 2);
     }
     rg.rotation.x = lerp(rg.rotation.x, Math.min(spd * 0.02, 0.3), Math.min(1, dt * 5));
-    rg.rotation.z = Math.sin(time * 1.6) * 0.05;
+    rg.rotation.z = Math.sin(idle * 1.6) * 0.05;
     R.robotYaw = rg.rotation.y;
     if (R.joyT > 0) {
       R.joyT = Math.max(0, R.joyT - dt);

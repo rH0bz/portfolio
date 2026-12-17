@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { createContext, memo, useContext, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Cyl, Sph } from '@/lib/geometry';
+import { useReducedMotion } from '@/lib/motion';
 
 export type V3 = [number, number, number];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,11 +42,17 @@ export function useKit() {
   return k;
 }
 
-/** Runs `anim(object, time, dt)` every frame using the scene clock. */
+/** Runs `anim(object, time, dt)` every frame using the scene clock. These loops are all decorative
+    (bobbing, spinning, blinking): with "reduce motion" on, each runs once at time 0 (its rest pose). */
 export function useAnim(ref: RefObject<THREE.Object3D | null>, anim?: Anim | null) {
   const { clock } = useKit();
+  const reduced = useReducedMotion();
+  const posed = useRef(false);
+  posed.current = false; // re-pose after a re-render (e.g. the setting changed)
   useFrame(() => {
-    if (anim && ref.current) anim(ref.current as AnimTarget, clock.time, clock.dt);
+    if (!anim || !ref.current) return;
+    if (!reduced) return anim(ref.current as AnimTarget, clock.time, clock.dt);
+    if (!posed.current) { anim(ref.current as AnimTarget, 0, 0); posed.current = true; }
   });
 }
 
