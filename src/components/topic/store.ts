@@ -50,11 +50,7 @@ export interface TopicStore {
     cue?: HTMLElement | null;
     mmDot?: SVGCircleElement | null;
     mmPulse?: SVGCircleElement | null;
-    /** blueprint fade used to cut (instead of glide) to a far-away section */
-    cut?: HTMLElement | null;
   };
-  /** called once the 3D has compiled and is about to draw (the loader waits for it) */
-  onSceneReady: () => void;
   setUI: (patch: Partial<TopicUI>) => void;
   api: { goTo: (i: number) => void };
 }
@@ -68,7 +64,6 @@ export function createTopicStore(n: number): TopicStore {
     movers: [],
     dom: {},
     setUI: () => {},
-    onSceneReady: () => {},
     api: { goTo: () => {} },
   };
 }

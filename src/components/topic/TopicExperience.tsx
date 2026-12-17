@@ -26,10 +26,6 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
   const [ui, setUIState] = useState<TopicUI>({ k: 0, show: false, done: topic.sections.map(() => false) });
   const [loader, setLoader] = useState({ step: 0, hide: false, quick: false, text: '' });
   const [fontReady, setFontReady] = useState(false);
-  // the loader stays up until its steps ran AND the 3D is ready to draw (so the first frame is the right one)
-  const [stepsDone, setStepsDone] = useState(false);
-  const [sceneReady, setSceneReady] = useState(false);
-  store.onSceneReady = useCallback(() => setSceneReady(true), []);
   const [textFamily, setTextFamilyState] = useState('');
   const [openWork, setOpenWork] = useState<number | null>(null);
   const closeWork = useCallback(() => setOpenWork(null), []);
@@ -40,8 +36,8 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
     store.start = sectionFromHash(topic, location.hash);
     if (takeFlag('bp-arrive')) {
       setLoader({ step: LOAD_STEPS.length, hide: false, quick: false, text: 'Blueprint ready' });
-      setStepsDone(true);
-      return;
+      const t = setTimeout(() => setLoader((l) => ({ ...l, hide: true })), 120);
+      return () => clearTimeout(t);
     }
     let st = 0;
     const iv = setInterval(() => {
@@ -49,18 +45,11 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
       setLoader({ step: st, hide: false, quick: false, text: '' });
       if (st >= LOAD_STEPS.length) {
         clearInterval(iv);
-        setStepsDone(true);
+        setTimeout(() => setLoader((l) => ({ ...l, hide: true })), 200);
       }
     }, 220);
     return () => clearInterval(iv);
   }, []);
-
-  useEffect(() => {
-    if (!stepsDone) return;
-    // fallback: never keep the page covered for long if the 3D can't start (no WebGL, slow device)
-    const t = setTimeout(() => setLoader((l) => ({ ...l, hide: true })), sceneReady ? 150 : 6000);
-    return () => clearTimeout(t);
-  }, [stepsDone, sceneReady]);
 
   // canvas text (callouts, rulers) needs the web font loaded first
   useEffect(() => {
@@ -156,7 +145,6 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
       </div>
       <div className="ui track"><i ref={(el) => { store.dom.trackBar = el; }} /></div>
       <div className="ui cue" ref={(el) => { store.dom.cue = el; }}>Scroll to explore <b>↓</b></div>
-      <div className="ui cut" aria-hidden="true" ref={(el) => { store.dom.cut = el; }} />
       <div className={['ui loader', loader.quick && 'quick', loader.hide && 'hide'].filter(Boolean).join(' ')}>
         <div className="brand">Robs<span>.</span></div>
         <div className="bar"><i style={{ width: `${pct}%` }} /></div>

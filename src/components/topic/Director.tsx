@@ -21,10 +21,6 @@ export function TopicDirector({ store }: { store: TopicStore }) {
   const N = store.n;
   const R = useMemo(() => ({
     ready: false, time: 0, target: 0, smooth: 0, lastKey: '',
-    /** next frame: put the camera straight at its target (arrivals and cuts — no fly-by along the street) */
-    snap: true,
-    /** section that draws itself in after an arrival or cut (-1: none), and when that started */
-    focus: -1, focusT: -1,
     camPos: new THREE.Vector3(5, 4.2, 12), camLook: new THREE.Vector3(0, 3, 0),
     desPos: new THREE.Vector3(), desLook: new THREE.Vector3(),
     mouse: new THREE.Vector2(), mouseS: new THREE.Vector2(),
@@ -33,29 +29,14 @@ export function TopicDirector({ store }: { store: TopicStore }) {
 
   useEffect(() => {
     const sectionY = (i: number) => i * H() + (i === 0 ? 0 : H() * 0.72);
-    const jump = (i: number) => {
-      const y = sectionY(i);
-      scrollTo(0, y);
-      R.target = R.smooth = y;
-      R.snap = true;
-      const o = store.stations[i];
-      R.focus = i > 0 && !o?.done ? i : -1; // draw it in, unless it's already built
-      R.focusT = -1;
-    };
-    // neighbours: glide along the street. Two or more sections away: a quick blueprint fade-cut instead
-    // of racing past everything in between (that fly-by is dizzying).
-    store.api.goTo = (i: number) => {
-      const cur = Math.min(N - 1, Math.max(0, Math.floor(scrollY / H())));
-      const cut = store.dom.cut;
-      if (Math.abs(i - cur) < 2 || !cut) return scrollTo({ top: sectionY(i), behavior: scrollBehavior() });
-      cut.classList.add('on');
-      setTimeout(() => { jump(i); requestAnimationFrame(() => requestAnimationFrame(() => cut.classList.remove('on'))); }, 220);
-    };
+    store.api.goTo = (i: number) => scrollTo({ top: sectionY(i), behavior: scrollBehavior() });
     // every visit starts at section 01 — or at the section named in the URL (#seo-ready), fully drawn
     // (ignores remembered scroll positions and the back/forward cache)
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     const restart = () => {
-      jump(store.start);
+      const y = sectionY(store.start);
+      scrollTo(0, y);
+      R.target = R.smooth = y;
       R.time = store.start ? 3 : 0;
     };
     restart();
@@ -97,13 +78,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
     const wide = innerWidth > 820;
 
     objects.forEach((o, i) => {
-      let ct = i < k ? 1 : i > k ? 0 : i === 0 ? clamp((time - 0.5) / 2.2) : clamp((f - 0.1) / 0.42);
-      // the section we arrived at (or cut to) draws itself in over ~2 s
-      if (i === R.focus) {
-        const b = R.focusT < 0 ? 0 : clamp((time - R.focusT - 0.3) / 1.8);
-        if (b >= 1) R.focus = -1;
-        else ct = Math.min(ct, b);
-      }
+      const ct = i < k ? 1 : i > k ? 0 : i === 0 ? clamp((time - 0.5) / 2.2) : clamp((f - 0.1) / 0.42);
       const prev = o.ct;
       o.ct = ct;
       o.v = Math.abs(ct - prev) / Math.max(dt, 1e-4);
@@ -141,12 +116,6 @@ export function TopicDirector({ store }: { store: TopicStore }) {
     R.mouseS.lerp(R.mouse, Math.min(1, dt * 3));
     desPos.x += R.mouseS.x * 1.2;
     desPos.y += R.mouseS.y * 0.8;
-    if (R.snap) {
-      R.camPos.copy(desPos);
-      R.camLook.copy(desLook);
-      R.snap = false;
-      if (R.focus >= 0) R.focusT = time;
-    }
     const kk = 1 - Math.exp(-dt * 6);
     R.camPos.lerp(desPos, kk);
     R.camLook.lerp(desLook, kk);
@@ -160,9 +129,7 @@ export function TopicDirector({ store }: { store: TopicStore }) {
     store.movers.forEach((mv) => mv(idle));
     store.sparks!.update(dt, camera);
 
-    // text panel: after the intro on section 01; otherwise once scrolled in — and, while a section draws itself
-    // in after an arrival/cut, once it's mostly built
-    const show = (k === 0 ? time > 0.9 : f > 0.45) && !(k === R.focus && (R.focusT < 0 || time - R.focusT < 1.4));
+    const show = k === 0 ? time > 0.9 : f > 0.45;
     if (store.dom.trackBar) store.dom.trackBar.style.width = (clamp(R.smooth / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * 100).toFixed(2) + '%';
     if (store.dom.cue) store.dom.cue.style.opacity = k === 0 && f < 0.15 ? '1' : '0';
     const key = `${k}|${show}|${objects.map((o) => o.done).join()}`;
