@@ -1,6 +1,6 @@
 # Admin plan: content management & control
 
-Agreed on 2026-12-16. **Status: Phase 1 pushed (2026-12-16). Go-live steps 1–4 done 2026-12-17 (GitHub App; Vercel env vars; live /keystatic sign-in works; ruleset on `main`). Step 5 (preview protection off) done too. Remaining: step 6 collaborators when there are editors, then Phase 2. Then Phase 2.** Update the status line and the checklist at the bottom as phases land.
+Agreed on 2026-12-16. **Status (2026-12-17): Phases 0–2 live. Phase 1 go-live done except step 6 (add collaborators when there are editors). Phase 3 replaced by a Keystatic Settings page — no `/admin`, no database. Next: Phase 4 (leads), only if wanted.** Update the status line and the checklist at the bottom as phases land.
 
 ## Goal
 
@@ -57,7 +57,15 @@ Edit the site's text, projects and screenshots without touching code, and contro
 - Verified: Keystatic's reader and the site loader both parse a project with 2 of 3 shots; missing alt / missing file fail; page renders the optimized image; production build passes.
 - Note: a `content/…` branch created before this change doesn't have the new fields. Make a fresh branch from `main` (or update the old one) before uploading.
 
-### Phase 3 — control panel `/admin` (2–3 days)
+### Phase 3 — replaced (2026-12-17): Keystatic Settings instead of `/admin`
+Decided with the owner: for a single-owner portfolio, Keystatic covers the switches; roles are already handled by GitHub collaborators + the `main` ruleset. No `/admin`, no Edge Config, no database.
+- **Keystatic → Controls → Settings** edits `content/settings.json`: `auditEnabled` (hides the button, API returns 503), `speedTestEnabled` (skips PageSpeed, SEO checks still run), `auditLimit` (per visitor per 10 min), `hideSampleProjects` (dropped in `load.ts`), `notice` (pill above the home headline; blank = hidden).
+- Changes go live with the next build (~1 min), not instantly.
+- `src/content/settings.ts` imports the JSON so `/api/audit` gets it bundled; pages get it via `getContent()`. `fromEditor` moved to `src/content/editorShape.ts` so the API doesn't pull in the fs loader.
+- Verified on the dev server: each switch flips the home page / API / project cards and restoring brings everything back; production build passes.
+- Not done, add later only if needed: audit log + dashboard and a shared rate limit (both need a database, e.g. Upstash Redis). Vercel's function logs show audit requests meanwhile.
+
+#### Original Phase 3 plan (not built)
 - Auth: GitHub login (Auth.js) allowlisted to the owner's GitHub account; checked server-side on every admin route and API.
 - Edge Config switches: `auditEnabled`, `psiEnabled`, `auditLimit`, `hideSampleProjects`, `banner`.
 - Audit log (URL, time, device, scores, issue counts — **no raw IPs**, only a salted hash for rate limiting); shared rate limit replaces today's per-instance in-memory one.
@@ -123,12 +131,12 @@ Known harmless dev-overlay "1 Issue" on `/keystatic/setup`: a React `value` with
 
 ## Open decisions (ask before the relevant phase)
 - Phase 4: switch to a contact form, or keep mailto?
-- Phase 3: database — Upstash Redis (recommended) or Neon Postgres?
+- Phase 3: no database for now. If an audit log or a shared rate limit is wanted later: Upstash Redis (recommended) or Neon Postgres.
 
 ## Checklist
 - [x] Phase 0 — content in `content/**/*.json`, zod validation, server-side loading (2026-12-16)
 - [x] Phase 1 — Keystatic at `/keystatic`, local mode (2026-12-16)
 - [x] Phase 1 go-live — GitHub App + env vars + branch rule (2026-12-17; step 6 collaborators when needed)
 - [x] Phase 2 — project screenshots (2026-12-17)
-- [ ] Phase 3 — `/admin` switches, audit log, dashboard
+- [x] Phase 3 — replaced by Keystatic Settings (2026-12-17); audit log/dashboard deferred
 - [ ] Phase 4 — leads form
