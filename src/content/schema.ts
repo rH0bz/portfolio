@@ -69,6 +69,20 @@ export const topicSchema = z.strictObject({
     .refine((s) => new Set(s.map((x) => x.label.toLowerCase())).size === s.length, 'section labels must be unique (they are used in URLs)'),
 });
 
+// ---------- settings (switches edited in Keystatic → Settings; a change goes live with the next build) ----------
+export const settingsSchema = z.strictObject({
+  /** the "Free SEO audit" button and /api/audit */
+  auditEnabled: z.boolean(),
+  /** Google PageSpeed part of the audit (the own SEO checks still run when off) */
+  speedTestEnabled: z.boolean(),
+  /** audits per visitor per 10 minutes */
+  auditLimit: z.number().int().min(1).max(50),
+  /** leave out projects marked `sample` everywhere */
+  hideSampleProjects: z.boolean(),
+  /** short notice above the home page headline; hidden when blank */
+  notice: text.max(140).optional(),
+});
+
 // ---------- projects ----------
 /** One screenshot, uploaded in Keystatic to public/img/projects/<project>/… and served from /img/projects/….
     An empty slot is saved as {} (blank fields are dropped on load) and becomes undefined. */
@@ -107,6 +121,7 @@ export type Site = z.infer<typeof siteSchema>;
 export type Home = z.infer<typeof homeSchema>;
 export type Resume = z.infer<typeof resumeSchema>;
 export type Section = z.infer<typeof sectionSchema>;
+export type Settings = z.infer<typeof settingsSchema>;
 export type Topic = z.infer<typeof topicSchema> & { slug: string };
 export type WorkItem = z.infer<typeof projectSchema> & { slug: string };
 export type Card = Home['cards'][number] & { href: string };

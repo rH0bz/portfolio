@@ -10,6 +10,8 @@ import { ART_KINDS, BUILDING_IDS, MOCKS, MODEL_KEYS, SECTION_KINDS } from './src
    - github (production, or NEXT_PUBLIC_KEYSTATIC_STORAGE=github): editors sign in with GitHub, edits go to a
      `content/…` branch, Vercel builds a preview of it, and the owner merges it to main to publish.
 
+   Changes (including Settings) go live with the next build, about a minute after merging to main.
+
    Keystatic drops any field not defined here when it saves, so every field in the JSON must exist below. */
 
 const useGithub =
@@ -88,9 +90,40 @@ export default config({
     : { kind: 'local' },
   ui: {
     brand: { name: 'Portfolio content' },
-    navigation: { Pages: ['home', 'topics', 'projects'], Profile: ['site', 'resume'] },
+    navigation: { Pages: ['home', 'topics', 'projects'], Profile: ['site', 'resume'], Controls: ['settings'] },
   },
   singletons: {
+    settings: singleton({
+      label: 'Settings',
+      path: 'content/settings',
+      format: { data: 'json' },
+      schema: {
+        auditEnabled: fields.checkbox({
+          label: 'Free SEO audit on',
+          description: 'Untick to hide the "Free SEO audit" button and switch the audit off.',
+          defaultValue: true,
+        }),
+        speedTestEnabled: fields.checkbox({
+          label: 'Google speed test on',
+          description: 'Untick if the PageSpeed quota runs out: the audit then runs only the SEO checks.',
+          defaultValue: true,
+        }),
+        auditLimit: fields.integer({
+          label: 'Audits per visitor (per 10 minutes)',
+          defaultValue: 8,
+          validation: { isRequired: true, min: 1, max: 50 },
+        }),
+        hideSampleProjects: fields.checkbox({
+          label: 'Hide sample projects',
+          description: 'Leaves out every project ticked "Sample project". A topic with none left shows no project cards.',
+        }),
+        notice: fields.text({
+          label: 'Notice',
+          description: 'Short line above the home page headline, e.g. "Booked until March — taking enquiries for April." Leave blank to hide.',
+          validation: { length: { max: 140 } },
+        }),
+      },
+    }),
     site: singleton({
       label: 'Site & SEO',
       path: 'content/site',

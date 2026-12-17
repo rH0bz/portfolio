@@ -3,7 +3,7 @@ import { getContent } from '@/content/load';
 import { SITE_URL } from '@/lib/site';
 
 export default function HomePage() {
-  const { site, home, resume, topics } = getContent();
+  const { site, home, resume, topics, settings } = getContent();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -22,6 +22,8 @@ export default function HomePage() {
     cards: home.cards,
     resume,
     topics: topics.map((t) => ({ slug: t.slug, back: t.back, accent: t.accent, sections: t.sections.map((s) => ({ obj: s.obj, label: s.label })) })),
+    auditEnabled: settings.auditEnabled,
+    notice: settings.notice,
   };
   return (
     <>

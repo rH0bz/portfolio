@@ -1,10 +1,12 @@
 import { analyzeHtml, siteChecks, type Check } from '@/lib/audit/checks';
 import { psiReportUrl, runPsi, type PsiSummary, type Strategy } from '@/lib/audit/psi';
 import { FetchError, normalizeUrl, safeFetch } from '@/lib/audit/safeFetch';
+import { settings } from '@/content/settings';
 
 /* POST /api/audit  { url, strategy: 'mobile' | 'desktop' }
    Runs Google PageSpeed Insights (Lighthouse) and our own technical SEO checks in parallel.
-   Set PSI_API_KEY in the environment (Vercel → Settings → Environment Variables) for a reliable quota. */
+   Set PSI_API_KEY in the environment (Vercel → Settings → Environment Variables) for a reliable quota.
+   Switches (on/off, speed test, limit) come from Keystatic → Settings (content/settings.json). */
 
 export const maxDuration = 60;
 
@@ -22,7 +24,7 @@ export interface AuditResponse {
 
 // Basic per-IP limit (per server instance — enough to stop casual abuse, not a determined attacker).
 const WINDOW_MS = 10 * 60_000;
-const MAX_PER_WINDOW = 8;
+const MAX_PER_WINDOW = settings.auditLimit;
 const hits = new Map<string, number[]>();
 function limited(ip: string) {
   const now = Date.now();
@@ -37,6 +39,7 @@ function limited(ip: string) {
 const err = (status: number, error: string) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });
 
 export async function POST(request: Request) {
+  if (!settings.auditEnabled) return err(503, 'The free SEO audit is switched off right now.');
   let body: { url?: unknown; strategy?: unknown };
   try { body = await request.json(); } catch { return err(400, 'Invalid request.'); }
   if (typeof body.url !== 'string' || body.url.length > 2048) return err(400, 'Enter a website address.');
@@ -50,7 +53,9 @@ export async function POST(request: Request) {
   if (limited(ip)) return err(429, 'Too many audits in a short time — please wait a few minutes.');
 
   const [psi, checks] = await Promise.allSettled([
-    runPsi(target.href, strategy, process.env.PSI_API_KEY),
+    settings.speedTestEnabled
+      ? runPsi(target.href, strategy, process.env.PSI_API_KEY)
+      : Promise.reject(new Error('The speed test is switched off right now — the SEO checks below still ran.')),
     (async () => {
       const page = await safeFetch(target);
       const isHtml = /html/i.test(String(page.headers['content-type'] ?? 'text/html'));

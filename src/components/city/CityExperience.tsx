@@ -26,6 +26,9 @@ export interface CityContent {
   cards: Card[];
   resume: Resume;
   topics: SatTopic[];
+  /** from Keystatic → Settings */
+  auditEnabled: boolean;
+  notice?: string;
 }
 
 export function CityExperience({ content }: { content: CityContent }) {
@@ -112,12 +115,13 @@ export function CityExperience({ content }: { content: CityContent }) {
         </div>
       </div>
       <div className="ui hud-tr">
-        <button className="btn" onClick={() => setAuditOpen(true)}><span className="lg">Free </span>SEO audit</button>
+        {content.auditEnabled && <button className="btn" onClick={() => setAuditOpen(true)}><span className="lg">Free </span>SEO audit</button>}
         <button className="btn primary" onClick={() => setResumeOpen(true)}>View résumé</button>
       </div>
-      <SiteAudit open={auditOpen} onClose={closeAudit} />
+      {content.auditEnabled && <SiteAudit open={auditOpen} onClose={closeAudit} />}
 
       <header className="ui hero" ref={(el) => { store.dom.hero = el; }}>
+        {content.notice && <p className="notice">{content.notice}</p>}
         <div className="kick">{HERO.kick}</div>
         <h1>{HERO.titleA}{' '}<span>{HERO.titleB}</span></h1>
         <p>{HERO.text}</p>

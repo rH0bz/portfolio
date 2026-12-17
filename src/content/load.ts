@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
+import { fromEditor } from './editorShape';
 import {
-  BUILDING_IDS, homeSchema, projectSchema, resumeSchema, siteSchema, topicSchema,
-  type Card, type Home, type Resume, type Site, type Topic, type WorkItem,
+  BUILDING_IDS, homeSchema, projectSchema, resumeSchema, settingsSchema, siteSchema, topicSchema,
+  type Card, type Home, type Resume, type Settings, type Site, type Topic, type WorkItem,
 } from './schema';
 
 /* Server-only: reads and validates everything under /content. Pages call getContent() and pass what the
@@ -27,19 +28,6 @@ function read<S extends z.ZodType>(rel: string, schema: S): z.infer<S> {
   return r.data;
 }
 
-/** Keystatic's saved shape → ours: blank optional fields ("" / null) are dropped, and topic sections
-    stored as { discriminant, value } become { kind, ...value }. Hand-written JSON passes through unchanged. */
-function fromEditor(v: unknown): unknown {
-  if (Array.isArray(v)) return v.map(fromEditor);
-  if (v && typeof v === 'object') {
-    const o = v as Record<string, unknown>;
-    if (typeof o.discriminant === 'string' && o.value && typeof o.value === 'object' && Object.keys(o).length === 2)
-      return { kind: o.discriminant, ...(fromEditor(o.value) as object) };
-    return Object.fromEntries(Object.entries(o).filter(([, x]) => x !== '' && x !== null).map(([k, x]) => [k, fromEditor(x)]));
-  }
-  return v;
-}
-
 const files = (sub: string) =>
   fs.readdirSync(path.join(DIR, sub)).filter((f) => f.endsWith('.json')).sort().map((f) => ({ rel: `${sub}/${f}`, slug: f.slice(0, -5) }));
 
@@ -49,6 +37,7 @@ export interface Content {
   site: Site;
   home: Omit<Home, 'cards'> & { cards: Card[] };
   resume: Resume;
+  settings: Settings;
   /** sorted by `order` */
   topics: Topic[];
   /** projects per topic slug, sorted by `order` */
@@ -59,6 +48,7 @@ function loadAll(): Content {
   const site = read('site.json', siteSchema);
   const home = read('home.json', homeSchema);
   const resume = read('resume.json', resumeSchema);
+  const settings = read('settings.json', settingsSchema);
 
   const topics: Topic[] = files('topics').map(({ rel, slug }) => {
     if (!SLUG.test(slug)) throw new ContentError(`content/${rel}: file name must be a URL slug like "web-apps.json"`);
@@ -79,12 +69,13 @@ function loadAll(): Content {
       if (s && !fs.existsSync(path.join(process.cwd(), 'public', s.src)))
         throw new ContentError(`content/${rel}: screenshot "${s.src}" doesn't exist in /public.`);
     }
+    if (settings.hideSampleProjects && p.sample) continue;
     (work[p.topic] ??= []).push({ slug, ...p });
   }
   Object.values(work).forEach((l) => l.sort((a, b) => a.order - b.order));
 
   const cards: Card[] = home.cards.map((c) => ({ ...c, href: `/${topics.find((t) => t.back === c.building)!.slug}` }));
-  return { site, home: { ...home, cards }, resume, topics, work };
+  return { site, home: { ...home, cards }, resume, settings, topics, work };
 }
 
 let cache: Content | null = null;

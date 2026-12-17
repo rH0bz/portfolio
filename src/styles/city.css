@@ -34,6 +34,7 @@ main{position:relative;z-index:1;pointer-events:none}
 .btn.primary:hover{background:#2459e0}
 .hero{left:6vw;top:50%;transform:translateY(-50%);max-width:520px;pointer-events:none}
 .hero .kick{font-size:14px;font-weight:600;color:var(--blue)}
+.hero .notice{display:inline-block;margin:0 0 14px;font-size:13px;font-weight:600;color:#7a4b00;background:#fff3d6;border:1px solid #f3d48a;padding:6px 12px;border-radius:999px}
 .hero h1{font-size:clamp(36px,5.2vw,68px);font-weight:700;line-height:1.04;letter-spacing:-2px;margin:14px 0 18px}
 .hero h1 span{color:var(--blue)}
 .hero p{color:var(--ink);font-size:17px;line-height:1.6;max-width:440px}
