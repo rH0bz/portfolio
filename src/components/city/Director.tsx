@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { clamp, ease, lerp, smoother } from '@/lib/math';
-import { scrollBehavior, useReducedMotion } from '@/lib/motion';
+import { prefersReducedMotion, scrollBehavior, useReducedMotion } from '@/lib/motion';
 import { setFlag } from '@/lib/nav';
 import { COL, PROJECTS } from './models';
 import { setH } from './Building';
@@ -48,6 +48,8 @@ export function CityDirector({ store }: { store: CityStore }) {
   // all mutable runtime state lives here (never triggers React renders)
   const R = useMemo(() => ({
     ready: false, time: 0, target: 0, smooth: 0,
+    /** next frame: put the camera straight at its target (after a cut, so it doesn't sweep across the city) */
+    snapCam: false,
     L: null as null | { intro: number; secs: [number, number][]; outro: number; max: number },
     trans: null as Trans | null,
     bp: null as null | { solids: BpMat[]; lines: { m: THREE.LineBasicMaterial; col: THREE.Color; op: number }[] },
@@ -91,7 +93,31 @@ export function CityDirector({ store }: { store: CityStore }) {
     else { R.INTRO.p.set(46, 40, 46); R.INTRO.l.set(0, 9, 0); }
     measure();
   };
-  const goTo = (i: number) => R.L && scrollTo({ top: R.L.secs[i][0] + R.L.secs[i][1] * LIVE_AT, behavior: scrollBehavior() });
+  /* Go to building i. The next or previous building: glide as before. Two or more away: a quick fade-cut to
+     just before that building's build starts, then a short glide so it builds in front of you — instead of
+     flying through (and building) every building in between, which is dizzying. */
+  const goTo = (i: number) => {
+    const L = R.L;
+    if (!L) return;
+    const [top, h] = L.secs[i];
+    const live = top + h * LIVE_AT;
+    const s = R.smooth;
+    const cur = s < L.secs[0][0] ? -1 : L.secs.findIndex(([t, hh]) => s >= t && s < t + hh);
+    const from = cur < 0 && s >= L.secs[0][0] ? N : cur; // past the last building = outro
+    const cut = store.dom.cut;
+    if (!cut || prefersReducedMotion() || Math.abs(i - from) < 2 || R.free || R.trans) return scrollTo({ top: live, behavior: scrollBehavior() });
+    cut.classList.add('on');
+    setTimeout(() => {
+      const y = top + h * (T1 - 0.02); // camera at the building, build about to start
+      scrollTo(0, y);
+      R.target = R.smooth = y;
+      R.snapCam = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        cut.classList.remove('on');
+        setTimeout(() => scrollTo({ top: live, behavior: 'smooth' }), 250);
+      }));
+    }, 260);
+  };
 
   /* ---------- blueprint transition ---------- */
   const bpPrepare = () => {
@@ -702,6 +728,7 @@ export function CityDirector({ store }: { store: CityStore }) {
     desPos.x += R.mouseS.x * 1.4;
     desPos.y += R.mouseS.y;
     const kk = 1 - Math.exp(-dt * 6);
+    if (R.snapCam) { R.camPos.copy(desPos); R.camLook.copy(desLook); R.snapCam = false; }
     R.camPos.lerp(desPos, kk);
     R.camLook.lerp(desLook, kk);
     const look = R.look;

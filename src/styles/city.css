@@ -107,6 +107,10 @@ body.free .fp .joy,body.free .fp .updown,body.free .fp .fp-exit{pointer-events:a
 @media (pointer:coarse){.fp-top span{display:none}}
 .bpveil{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;background-color:#1d4e9e;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px var(--font-sans),sans-serif;letter-spacing:1px;text-transform:uppercase}
 .bpveil span{border:1.5px dashed rgba(255,255,255,.7);padding:10px 16px;border-radius:4px;background:rgba(23,63,130,.6)}
+/* fade-cut for jumps of 2+ buildings (Director goTo): covers the page while the camera moves */
+.cut{inset:0;z-index:3;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .25s}
+.cut.on{opacity:1}
+.cut:not(.on){transition-duration:.5s}
 /* leaving for a topic shows "Opening blueprint…"; coming back (veil up before first paint) shows
    "Back to <topic>" with a bar filled by the real loading steps (veilProgress in city/store.ts) */
 .bpveil .back,html.bp-return .bpveil .go,.bpveil.returning .go{display:none}

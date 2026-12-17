@@ -233,6 +233,7 @@ export function CityExperience({ content }: { content: CityContent }) {
         </article>
       </div>
 
+      <div className="ui cut" aria-hidden="true" ref={(el) => { store.dom.cut = el; }} />
       <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}>
         <span className="go">Opening blueprint…</span>
         <div className="back">

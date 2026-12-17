@@ -115,9 +115,10 @@ export interface CityStore {
     dots?: HTMLElement | null;
     bubble?: HTMLElement | null;
     bpveil?: HTMLElement | null;
+    /** light fade used to cut (instead of fly through the city) to a building 2+ away */
+    cut?: HTMLElement | null;
   };
-  /** joystick / up-down buttons (written by the free-play UI) */
-  /** on-screen joystick, -1…1 per axis */
+  /** joystick / up-down buttons (written by the free-play UI); joystick is -1…1 per axis */
   joy: { x: number; y: number; set(x: number, y: number): void };
   upDown: number;
   /** set by <CityExperience> once it knows we came back from a topic page */
