@@ -7,12 +7,12 @@ import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { scrollBehavior, useReducedMotion } from '@/lib/motion';
-import { clamp, ease, lerp, pad2, smoother } from '@/lib/math';
+import { clamp, ease, lerp, smoother } from '@/lib/math';
 import { setH } from './Station';
+import { MINIMAP } from './minimap';
 import { SP, type StationRT, type TopicStore } from './store';
 
-const MW = 230;
-const MP = 18;
+const { MW, MP } = MINIMAP;
 
 export function TopicDirector({ store }: { store: TopicStore }) {
   const reduced = useReducedMotion();
@@ -143,4 +143,3 @@ export function TopicDirector({ store }: { store: TopicStore }) {
 }
 
 /** Minimap geometry shared with the HTML. */
-export const MINIMAP = { MW, MP, x: (i: number, n: number) => MP + (MW - MP * 2) * (n === 1 ? 0.5 : i / (n - 1)), pad2 };

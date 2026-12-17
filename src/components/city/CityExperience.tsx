@@ -8,10 +8,13 @@ import { pad2 } from '@/lib/math';
 import { takeFlag } from '@/lib/nav';
 import { CONTACT_EMAIL, LINKEDIN_URL, mailto } from '@/lib/site';
 import { scrollBehavior } from '@/lib/motion';
-import { CityCanvas } from './CityScene';
-import { PROJECTS } from './models';
+import dynamic from 'next/dynamic';
+import { BUILDINGS } from './buildings';
 import { buildSats } from './satData';
 import { createCityStore, type CityStore, type CityUI } from './store';
+
+// the 3D city (three.js, the largest script) loads after the page has painted, so the text shows first
+const CityCanvas = dynamic(() => import('./CityScene').then((m) => m.CityCanvas), { ssr: false });
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Laying the foundations…', 'Waking up the robot…', 'Ready'];
 const SECTION_H = '360vh';
@@ -35,7 +38,7 @@ export interface CityContent {
 export function CityExperience({ content }: { content: CityContent }) {
   const { hero: HERO, outro: OUTRO, resume: RESUME } = content;
   // cards in building order (card i ↔ building i)
-  const [CARDS] = useState(() => PROJECTS.map((p) => content.cards.find((c) => c.building === p.id)!));
+  const [CARDS] = useState(() => BUILDINGS.map((p) => content.cards.find((c) => c.building === p.id)!));
   const [store] = useState(() => createCityStore({
     satDefs: buildSats(content.topics),
     names: CARDS.map((c) => c.title),
@@ -44,7 +47,7 @@ export function CityExperience({ content }: { content: CityContent }) {
   }));
   const SATS = store.satDefs;
   const [ui, setUIState] = useState<CityUI>({
-    active: -1, card: -1, done: PROJECTS.map(() => false), pct: 0, outro: false, free: false,
+    active: -1, card: -1, done: BUILDINGS.map(() => false), pct: 0, outro: false, free: false,
     bubble: 'Hi there!', bubbleOn: false, hint: 'Drag to look around · tap the robot', hintOn: false,
   });
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -85,7 +88,7 @@ export function CityExperience({ content }: { content: CityContent }) {
       <div id="app" aria-hidden="true">
         <CityCanvas store={store} />
         <div className="labels" ref={(el) => { store.dom.labelsWrap = el; }}>
-          {PROJECTS.map((p, i) => (
+          {BUILDINGS.map((p, i) => (
             <div key={p.id} className="label" style={{ position: 'absolute', left: 0, top: 0 }} ref={(el) => { store.dom.labels[i] = el; }}>
               {CARDS[i].title}
               <small>Blueprint</small>
@@ -102,7 +105,7 @@ export function CityExperience({ content }: { content: CityContent }) {
 
       <main>
         <section id="intro" style={{ height: '120vh' }} ref={(el) => { store.dom.intro = el; }} />
-        {PROJECTS.map((p, i) => (
+        {BUILDINGS.map((p, i) => (
           <section key={p.id} className="proj" id={p.id} style={{ height: SECTION_H }} ref={(el) => { store.dom.sections[i] = el; }} />
         ))}
         <section id="contact" style={{ height: '170vh' }} ref={(el) => { store.dom.contact = el; }} />
@@ -137,7 +140,7 @@ export function CityExperience({ content }: { content: CityContent }) {
       </div>
 
       <nav className="ui dots" aria-label="Projects" ref={(el) => { store.dom.dots = el; }}>
-        {PROJECTS.map((p, i) => (
+        {BUILDINGS.map((p, i) => (
           <button key={p.id} aria-label={CARDS[i].title} onClick={() => store.api.goTo(i)}
             className={[i === ui.active && 'active', ui.done[i] && 'done'].filter(Boolean).join(' ')}>
             <i />
@@ -217,7 +220,6 @@ export function CityExperience({ content }: { content: CityContent }) {
 
       <div className="ui bpveil" ref={(el) => { store.dom.bpveil = el; }}><span>Opening blueprint…</span></div>
       <div className={`ui loader${loader.hide ? ' hide' : ''}`}>
-        <div className="brand">Robs<span>.</span></div>
         <div className="bar"><i style={{ width: `${(Math.min(loader.step, LOAD_STEPS.length) / LOAD_STEPS.length) * 100}%` }} /></div>
         <p>{LOAD_STEPS[Math.min(loader.step, LOAD_STEPS.length - 1)]}</p>
       </div>

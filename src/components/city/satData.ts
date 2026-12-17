@@ -1,12 +1,12 @@
 import { sectionSlug, type SatTopic } from '@/content/helpers';
 import type { ModelKey } from '@/content/schema';
-import { PROJECTS } from './models';
+import { BUILDINGS } from './buildings';
 
 /** One small topic-section model next to its building on the city. Derived from the topic content
  *  (content/topics/*.json), so editing a topic's sections updates the city too. */
 export interface SatDef {
   idx: number;
-  bi: number; // building index (PROJECTS)
+  bi: number; // building index (BUILDINGS)
   j: number; // satellite number 0..3 → topic section j + 1
   obj: ModelKey;
   label: string;
@@ -17,7 +17,7 @@ export interface SatDef {
 }
 
 export function buildSats(topics: SatTopic[]): SatDef[] {
-  return PROJECTS.flatMap((p, bi) => {
+  return BUILDINGS.flatMap((p, bi) => {
     const t = topics.find((x) => x.back === p.id);
     if (!t) return [];
     return t.sections.slice(1, 1 + p.sats.length).map((s, j) => ({

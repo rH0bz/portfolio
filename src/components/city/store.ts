@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { Project } from './models';
 import type { SatDef } from './satData';
 import type { Bits } from '@/three/bits';
@@ -117,7 +117,8 @@ export interface CityStore {
     bpveil?: HTMLElement | null;
   };
   /** joystick / up-down buttons (written by the free-play UI) */
-  joy: THREE.Vector2;
+  /** on-screen joystick, -1…1 per axis */
+  joy: { x: number; y: number; set(x: number, y: number): void };
   upDown: number;
   /** set by <CityExperience> once it knows we came back from a topic page */
   returning: boolean;
@@ -144,7 +145,7 @@ export function createCityStore(init: Pick<CityStore, 'satDefs' | 'names' | 'say
     hoverSat: -1,
     pipes: [],
     dom: { sections: [], labels: [], satLabels: [] },
-    joy: new THREE.Vector2(),
+    joy: { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } },
     upDown: 0,
     returning: false,
     setUI: noop,

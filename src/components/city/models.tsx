@@ -6,12 +6,10 @@
 import { memo, type ComponentType } from 'react';
 import { AnimGroup, Molecule, Part } from '@/three/kit';
 import type { BuildingId } from '@/content/schema';
+import { BUILDINGS, COL, type Building } from './buildings';
 import { Cyl, RB, Sph, Tor, cRingGeo, gearGeo } from '@/lib/geometry';
 
-export const COL = {
-  bg: 0xe9f0f7, white: 0xf7f9fc, pale: 0xdde8f2, mid: 0xb6c8da, steel: 0x8ea6bd, navy: 0x1f3347,
-  blue: 0x2f6bff, yellow: 0xffc83d, window: 0xa9c0d6, ball: 0x50657a,
-};
+export { COL } from './buildings';
 const HALF_PI = Math.PI / 2;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -152,29 +150,9 @@ const ReactModel = memo(function ReactModel() {
   );
 });
 
-export interface Project {
-  id: BuildingId;
-  /** ground position [x, z] */
-  pos: [number, number];
-  accent: number;
-  /** fixed camera angle (otherwise derived from the position) */
-  hero?: number;
-  Model: ComponentType;
-  /** where the topic's section "satellites" sit, relative to the building [x, z] — on the outer side, clear of the pipes */
-  sats: [number, number][];
-}
-
-export const PROJECTS: Project[] = [
-  { id: 'wp', pos: [-12, -10], accent: COL.blue, Model: WpModel,
-    sats: [[-7.5, 3.5], [-7.5, -2.5], [-3, -6.5], [3, -6.5]] },
-  { id: 'toolkit', pos: [-1, -17], accent: 0x14b8a6, Model: ToolkitModel,
-    sats: [[-6, -6], [-1.5, -7.2], [3, -7.2], [7.5, -6]] },
-  { id: 'laravel', pos: [11, -11], accent: 0xff4b3e, Model: LaravelModel,
-    sats: [[6.5, 3], [6.5, -3], [2.5, -7], [-3.5, -7]] },
-  { id: 'hubspot', pos: [11, 11], accent: 0xff7a45, Model: HubspotModel,
-    sats: [[7, -3], [7, 3], [3.5, 6.5], [-2.5, 6.5]] },
-  { id: 'shopify', pos: [-11, 11], accent: 0x2fbf71, Model: ShopifyModel,
-    sats: [[-7.5, -3], [-7.5, 3], [-3.5, 6.5], [2.5, 6.5]] },
-  { id: 'react', pos: [0, 0], hero: 0, accent: COL.blue, Model: ReactModel,
-    sats: [[5.5, -6.5], [8, 0], [0, 8.5], [-8, 0]] },
-];
+/** The building list (three-free, in ./buildings) with each building's 3D model attached. */
+const MODELS: Record<BuildingId, ComponentType> = {
+  wp: WpModel, toolkit: ToolkitModel, laravel: LaravelModel, hubspot: HubspotModel, shopify: ShopifyModel, react: ReactModel,
+};
+export interface Project extends Building { Model: ComponentType }
+export const PROJECTS: Project[] = BUILDINGS.map((b) => ({ ...b, Model: MODELS[b.id] }));

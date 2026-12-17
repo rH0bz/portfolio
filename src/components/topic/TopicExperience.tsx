@@ -1,52 +1,21 @@
 'use client';
 
-import * as THREE from 'three';
-import { memo, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { CANVAS_DPR, Prewarm } from '@/three/kit';
-import { calloutsFor, sectionFromHash, workCallouts, type TopicLink } from '@/content/helpers';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type MouseEvent } from 'react';
+import { sectionFromHash, type TopicLink } from '@/content/helpers';
 import type { Topic, WorkItem } from '@/content/schema';
 import { pad2 } from '@/lib/math';
 import { mailto } from '@/lib/site';
 import { setFlag, takeFlag } from '@/lib/nav';
-import { MINIMAP, TopicDirector } from './Director';
-import { NOTES } from './models';
+import { MINIMAP } from './minimap';
 import { Panel } from './Panels';
-import { SparksMesh } from './Sparks';
-import { Station } from './Station';
-import { PAPER, createTopicStore, type TopicStore, type TopicUI } from './store';
-import { Street } from './Street';
-import { setTextFamily } from './text';
+import { createTopicStore, type TopicStore, type TopicUI } from './store';
 import { ProjectModal, WorkTray } from './Work';
 
 const LOAD_STEPS = ['Drawing the blueprints…', 'Measuring twice…', 'Ready'];
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-const hex = (c: string) => new THREE.Color(c).getHex();
-
-const TopicCanvas = memo(function TopicCanvas({ topic, work, store }: { topic: Topic; work: WorkItem[]; store: TopicStore }) {
-  const accent = hex(topic.accent);
-  const hi = hex(topic.hi);
-  return (
-    <Canvas
-      flat
-      frameloop="never"
-      dpr={CANVAS_DPR}
-      camera={{ fov: 32, near: 0.1, far: 500, position: [5, 4.2, 12] }}
-      gl={{ antialias: true }}
-      onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
-    >
-      <color attach="background" args={[PAPER]} />
-      <fog attach="fog" args={[PAPER, 50, 135]} />
-      {topic.sections.map((s, i) => (
-        <Station key={i} i={i} obj={s.obj} notes={(s.kind === 'work' ? workCallouts(work) : calloutsFor(s) ?? NOTES[s.obj]).slice(0, 3)} accent={accent} hi={hi} store={store} />
-      ))}
-      <Street n={topic.sections.length} hi={hi} store={store} />
-      <SparksMesh store={store} />
-      <TopicDirector store={store} />
-      <Prewarm />
-    </Canvas>
-  );
-});
+// the 3D street (three.js, the largest script) loads after the page has painted, so the text shows first
+const TopicCanvas = dynamic(() => import('./TopicScene').then((m) => m.TopicCanvas), { ssr: false });
 
 export function TopicExperience({ topic, others, work }: { topic: Topic; others: TopicLink[]; work: WorkItem[] }) {
   const N = topic.sections.length;
@@ -54,6 +23,7 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
   const [ui, setUIState] = useState<TopicUI>({ k: 0, show: false, done: topic.sections.map(() => false) });
   const [loader, setLoader] = useState({ step: 0, hide: false, quick: false, text: '' });
   const [fontReady, setFontReady] = useState(false);
+  const [textFamily, setTextFamilyState] = useState('');
   const [openWork, setOpenWork] = useState<number | null>(null);
   const closeWork = useCallback(() => setOpenWork(null), []);
   store.setUI = useCallback((patch: Partial<TopicUI>) => setUIState((s) => ({ ...s, ...patch })), []);
@@ -81,7 +51,7 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
   // canvas text (callouts, rulers) needs the web font loaded first
   useEffect(() => {
     const family = getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim();
-    const done = () => { setTextFamily(family ? `${family}, system-ui, sans-serif` : ''); setFontReady(true); };
+    const done = () => { setTextFamilyState(family ? `${family}, system-ui, sans-serif` : ''); setFontReady(true); };
     const t = setTimeout(done, 1500);
     (family ? Promise.all([document.fonts.load(`600 64px ${family}`), document.fonts.load(`700 64px ${family}`)]) : Promise.resolve())
       .then(() => { clearTimeout(t); done(); }, done);
@@ -110,7 +80,7 @@ export function TopicExperience({ topic, others, work }: { topic: Topic; others:
 
   return (
     <div style={vars} className={topic.sections[k].kind === 'work' && ui.show ? 'on-work' : undefined}>
-      <div id="app" aria-hidden="true">{fontReady && <TopicCanvas topic={topic} work={work} store={store} />}</div>
+      <div id="app" aria-hidden="true">{fontReady && <TopicCanvas topic={topic} work={work} store={store} family={textFamily} />}</div>
       <div className="fade" />
       <main>
         {topic.sections.map((_, i) => <div key={i} style={{ height: '170vh' }} />)}
